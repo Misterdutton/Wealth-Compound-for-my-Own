@@ -8,1593 +8,1146 @@
   <meta name="theme-color" content="#0f172a" />
   <title>พลังทบต้นทบดอก | Wealth & Compound Interest Planner</title>
 
-  <!-- Google Fonts: Prompt & Sarabun สำหรับภาษาไทยที่อ่านง่าย ทันสมัย -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-  <!-- Phosphor Icons CDN สำหรับไอคอนสวยงามคมชัด -->
   <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Sarabun', 'sans-serif'],
-            display: ['Prompt', 'sans-serif'],
-          },
-          colors: {
-            brand: {
-              50: '#ecfdf5',
-              100: '#d1fae5',
-              500: '#10b981',
-              600: '#059669',
-              700: '#047857',
-              900: '#064e3b',
-            }
-          }
-        }
-      }
-    };
-  </script>
-
   <style>
-    /* ตั้งค่าพื้นฐานและการเลื่อนที่นุ่มนวลบน iOS / Android */
-    html, body {
+    body {
       font-family: 'Sarabun', sans-serif;
       background-color: #f8fafc;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
-      overscroll-behavior-y: none;
+      padding-bottom: 84px;
     }
-    h1, h2, h3, h4, .font-heading {
-      font-family: 'Prompt', sans-serif;
+    @media (min-width: 768px) {
+      body { padding-bottom: 24px; }
     }
-
-    /* ปรับแต่ง Range Slider ให้จับง่ายบนหน้าจอมือถือ */
+    h1, h2, h3, .font-heading { font-family: 'Prompt', sans-serif; }
     input[type="range"] {
       -webkit-appearance: none;
-      appearance: none;
       width: 100%;
-      height: 8px;
+      height: 6px;
       background: #e2e8f0;
       border-radius: 999px;
       outline: none;
     }
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
-      appearance: none;
-      width: 24px;
-      height: 24px;
+      width: 20px;
+      height: 20px;
       border-radius: 50%;
-      background: #059669;
-      border: 3px solid #ffffff;
-      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.4);
+      background: #0d9488;
       cursor: pointer;
-      transition: transform 0.1s ease;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.4);
     }
-    input[type="range"]::-webkit-slider-thumb:active {
-      transform: scale(1.15);
-    }
-
-    /* ซ่อน Scrollbar แนวนอนแต่ยังเลื่อนได้ */
-    .no-scrollbar::-webkit-scrollbar {
-      display: none;
-    }
-    .no-scrollbar {
-      -ms-overflow-style: none;
-      scrollbar-width: none;
-    }
-
-    /* Safe area สำหรับ iPhone รุ่นไม่มีปุ่มโฮม */
-    .pb-safe {
-      padding-bottom: calc(env(safe-area-inset-bottom, 12px) + 0.5rem);
-    }
-    .pt-safe {
-      padding-top: env(safe-area-inset-top, 0px);
-    }
-
-    /* Animation การสลับแท็บ */
-    .tab-panel {
-      animation: fadeIn 0.22s ease-out;
-    }
+    .tab-content { display: none; animation: fadeIn 0.2s ease-in-out; }
+    .tab-content.active { display: block; }
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 pb-24 md:pb-10">
+<body class="antialiased selection:bg-teal-100 selection:text-teal-900">
 
-  <!-- ==================== TOP HEADER ==================== -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md pt-safe">
-    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <!-- โลโก้และชื่อแอป -->
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-950/40 shrink-0">
-          <i class="ph-bold ph-trend-up text-white text-xl"></i>
+  <!-- Top Header + Desktop Navigation -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-md">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-teal-400 to-emerald-600 flex items-center justify-center shadow-inner">
+          <i class="ph-bold ph-trend-up text-xl text-white"></i>
         </div>
         <div>
-          <h1 class="font-heading font-bold text-base sm:text-lg leading-tight tracking-tight text-white">
-            พลังทบต้นทบดอก
-          </h1>
-          <p class="text-[11px] sm:text-xs text-emerald-300 font-medium">
-            Wealth & Compound Interest Planner
-          </p>
+          <h1 class="text-base sm:text-lg font-bold leading-tight tracking-tight">พลังทบต้นทบดอก</h1>
+          <p class="text-[11px] text-slate-400">Cashflow & Compound Planner</p>
         </div>
       </div>
 
-      <!-- ปุ่มเครื่องมือ GitHub & ดาวน์โหลด -->
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button onclick="openGithubModal()" class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-medium border border-slate-700 transition" title="คู่มืออัปโหลดขึ้น GitHub Pages">
-          <i class="ph-bold ph-github-logo text-base text-emerald-400"></i>
-          <span class="hidden sm:inline">คู่มือ GitHub</span>
+      <!-- Desktop Top Nav (รวมเมนูรายรับ-รายจ่ายข้างเช็กลิสต์) -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-800/90 p-1 rounded-xl border border-slate-700">
+        <button onclick="switchTab('roadmap')" id="dnav-roadmap" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-heading font-semibold bg-teal-600 text-white transition">
+          แผน 20 ปี
         </button>
-        <button onclick="downloadSelfHTML()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs font-semibold shadow-sm transition" title="ดาวน์โหลดไฟล์ index.html เพื่อสำรองโค้ด">
-          <i class="ph-bold ph-download-simple text-base"></i>
-          <span>โหลด index.html</span>
+        <button onclick="switchTab('simulator')" id="dnav-simulator" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-300 hover:text-white transition">
+          จำลองคำนวณ
         </button>
-      </div>
-    </div>
+        <button onclick="switchTab('portfolio')" id="dnav-portfolio" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-300 hover:text-white transition">
+          พอร์ต 70/20/10
+        </button>
+        <button onclick="switchTab('checklist')" id="dnav-checklist" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-300 hover:text-white transition">
+          เช็กลิสต์
+        </button>
+        <button onclick="switchTab('cashflow')" id="dnav-cashflow" class="dnav-btn px-3 py-1.5 rounded-lg text-xs font-heading font-semibold text-slate-300 hover:text-white transition flex items-center gap-1">
+          <i class="ph-bold ph-wallet text-amber-400"></i> รายรับ-รายจ่าย
+        </button>
+      </nav>
 
-    <!-- Desktop / Tablet Top Navigation Bar -->
-    <nav class="hidden md:block bg-slate-800/80 border-t border-slate-700/80">
-      <div class="max-w-4xl mx-auto px-4 flex gap-2 py-1.5">
-        <button onclick="switchTab('roadmap')" data-tab="roadmap" class="nav-btn-desktop flex-1 py-2 px-3 rounded-xl text-sm font-heading font-medium flex items-center justify-center gap-2 transition">
-          <i class="ph-bold ph-map-trifold text-lg"></i> แผน 20 ปี (Roadmap)
-        </button>
-        <button onclick="switchTab('simulator')" data-tab="simulator" class="nav-btn-desktop flex-1 py-2 px-3 rounded-xl text-sm font-heading font-medium flex items-center justify-center gap-2 transition">
-          <i class="ph-bold ph-calculator text-lg"></i> จำลองคำนวณ (Simulator)
-        </button>
-        <button onclick="switchTab('portfolio')" data-tab="portfolio" class="nav-btn-desktop flex-1 py-2 px-3 rounded-xl text-sm font-heading font-medium flex items-center justify-center gap-2 transition">
-          <i class="ph-bold ph-chart-pie-slice text-lg"></i> จัดพอร์ต 70/20/10
-        </button>
-        <button onclick="switchTab('checklist')" data-tab="checklist" class="nav-btn-desktop flex-1 py-2 px-3 rounded-xl text-sm font-heading font-medium flex items-center justify-center gap-2 transition">
-          <i class="ph-bold ph-check-square-offset text-lg"></i> เช็กลิสต์วินัย (Checklist)
-        </button>
-      </div>
-    </nav>
+      <button onclick="downloadHTML()" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 active:scale-95 text-teal-300 border border-slate-700 px-3 py-1.5 rounded-lg text-xs font-medium transition shrink-0">
+        <i class="ph-bold ph-download-simple text-sm"></i>
+        <span>โหลด HTML</span>
+      </button>
+    </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
-  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 sm:pt-6">
+  <main class="max-w-4xl mx-auto px-4 pt-4 space-y-5">
 
-    <!-- ============================================================ -->
-    <!-- TAB 1: แผน 20 ปี (ROADMAP)                                   -->
-    <!-- ============================================================ -->
-    <section id="tab-roadmap" class="tab-panel space-y-5">
-      <!-- Hero Summary Card -->
-      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 rounded-2xl p-5 text-white shadow-lg border border-slate-700/60">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold border border-emerald-500/30">
-            เส้นทางสู่อิสรภาพทางการเงิน 20 ปี
-          </span>
-          <span class="text-xs text-slate-300">ฐานเงินเดือนเริ่มต้น 30,000 บ.</span>
+    <!-- ==================== TAB 1: ROADMAP ==================== -->
+    <section id="tab-roadmap" class="tab-content active space-y-4">
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-teal-950 rounded-2xl p-5 text-white shadow-lg">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-medium px-2.5 py-0.5 rounded-full bg-teal-500/20 text-teal-300 border border-teal-500/30">เส้นทาง 20 ปี</span>
+          <span id="roadmap-sync-badge" class="text-[11px] text-slate-300">ฐานออม: 21,500 บ./เดือน</span>
         </div>
-        <h2 class="font-heading text-xl sm:text-2xl font-bold text-white mb-1">
-          จากหนี้ -400,000 บาท สู่พอร์ต 14.19 ล้านบาท
-        </h2>
-        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-4">
-          เปลี่ยนวิกฤตภาระหนี้ 56.7% ของรายได้ ให้กลายเป็นกระแสเงินสดเกษียณเดือนละ <strong class="text-emerald-300">47,300 – 59,100 บาท</strong> ด้วยกลยุทธ์ปิดหนี้ไว + Step-Up DCA + พอร์ต 70/20/10
-        </p>
+        <h2 class="text-xl sm:text-2xl font-bold mb-1">จากหนี้ 4 แสน สู่พอร์ตเกษียณ 14.19 ล้าน</h2>
+        <p class="text-xs sm:text-sm text-slate-300">ปลดหนี้ดอกเบี้ย 15% ใน 22 เดือน และต่อยอดด้วย Step-Up DCA +5% ต่อปี</p>
 
-        <!-- Key Metrics Grid -->
-        <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-700/70">
-          <div class="bg-white/5 rounded-xl p-2.5">
-            <div class="text-[11px] text-slate-400">ปลดหนี้หมดใน</div>
-            <div class="font-heading font-bold text-base sm:text-lg text-amber-400">22 เดือน</div>
-            <div class="text-[10px] text-emerald-400">ไวขึ้น 7 เดือน</div>
+        <div class="grid grid-cols-3 gap-2.5 mt-4 pt-4 border-t border-slate-700/70">
+          <div>
+            <p class="text-[11px] text-slate-400">หมดหนี้ใน</p>
+            <p class="text-base sm:text-lg font-heading font-bold text-emerald-400">22 เดือน</p>
+            <p class="text-[10px] text-slate-400">ประหยัดดอก ~20,700 บ.</p>
           </div>
-          <div class="bg-white/5 rounded-xl p-2.5">
-            <div class="text-[11px] text-slate-400">พอร์ตจบปีที่ 10</div>
-            <div class="font-heading font-bold text-base sm:text-lg text-emerald-400">3.40 ล้าน</div>
-            <div class="text-[10px] text-slate-300">อำนาจซื้อ ~2.53M</div>
+          <div>
+            <p class="text-[11px] text-slate-400">พอร์ตจบปีที่ 10</p>
+            <p class="text-base sm:text-lg font-heading font-bold text-teal-300">3.40 ล้าน</p>
+            <p class="text-[10px] text-slate-400">อำนาจซื้อจริง ~2.53M</p>
           </div>
-          <div class="bg-white/5 rounded-xl p-2.5">
-            <div class="text-[11px] text-slate-400">พอร์ตจบปีที่ 20</div>
-            <div class="font-heading font-bold text-base sm:text-lg text-teal-300">14.19 ล้าน</div>
-            <div class="text-[10px] text-slate-300">ปันผล ~59,100/ด.</div>
+          <div>
+            <p class="text-[11px] text-slate-400">พอร์ตจบปีที่ 20</p>
+            <p class="text-base sm:text-lg font-heading font-bold text-amber-300">14.19 ล้าน</p>
+            <p class="text-[10px] text-slate-400">ปันผล ~59,100 บ./ด.</p>
           </div>
         </div>
       </div>
 
-      <!-- กราฟเส้น Net Worth ตลอด 20 ปี -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h3 class="font-heading font-bold text-base text-slate-800">กราฟเส้นทางความมั่งคั่งสุทธิ (Net Worth 20 ปี)</h3>
-            <p class="text-xs text-slate-500">แสดงจุดเปลี่ยนจากติดลบ -400,000 บ. สู่จุดทบต้นทวีคูณ (ผลตอบแทนเฉลี่ย 8%/ปี)</p>
-          </div>
-          <div class="flex items-center gap-3 text-xs">
-            <span class="flex items-center gap-1.5 font-medium text-emerald-700">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block"></span> Step-Up (+5%/ปี)
-            </span>
-            <span class="flex items-center gap-1.5 font-medium text-slate-500">
-              <span class="w-2.5 h-2.5 rounded-full bg-slate-400 inline-block"></span> ออมคงที่
-            </span>
-          </div>
-        </div>
-        <div class="relative w-full h-64 sm:h-72">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <h3 class="text-sm font-bold text-slate-800 mb-3">กราฟความมั่งคั่งสุทธิ 20 ปี (Net Worth)</h3>
+        <div class="relative h-60 sm:h-72 w-full">
           <canvas id="roadmapChart"></canvas>
         </div>
       </div>
 
-      <!-- 4 เฟสหลักเป็นการ์ดอินเทอร์แอคทีฟ -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-heading font-bold text-base text-slate-800">เจาะลึก 4 เฟสปฏิบัติการ (กดที่การ์ดเพื่อดูรายละเอียด)</h3>
-          <span class="text-xs text-slate-500">แตะเพื่อขยาย</span>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-rose-500 border border-slate-200/80">
+          <span class="text-[11px] font-bold uppercase text-rose-600">เฟส 1 • เดือนที่ 1 – 22</span>
+          <h4 class="font-bold text-slate-800 text-sm mt-0.5">สร้างเบาะสำรอง & ปิดหนี้ 400,000 บ.</h4>
+          <p class="text-xs text-slate-600 mt-1">เดือนที่ 1–7 กันเงิน 4,500 บ. สร้างสำรองฉุกเฉิน 30,000 บ. จากนั้นเดือนที่ 8–22 จ่ายโปะรวม 21,500 บ./เดือนจนหมดหนี้</p>
         </div>
-
-        <!-- Phase 1 -->
-        <div onclick="togglePhase('phase1')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-amber-400 transition cursor-pointer">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-heading font-bold shrink-0">
-                เฟส 1
-              </div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">เดือนที่ 1 – 22</span>
-                  <h4 class="font-heading font-bold text-sm sm:text-base text-slate-800">สร้างเกราะสำรอง & ล้างหนี้ 15%</h4>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">ปิดหนี้ 400,000 บ. ไวขึ้น 7 เดือน • ประหยัดดอกเบี้ย ~20,700 บ.</p>
-              </div>
-            </div>
-            <i id="icon-phase1" class="ph-bold ph-caret-down text-slate-400 text-lg transition-transform"></i>
-          </div>
-          <div id="detail-phase1" class="hidden mt-3 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 space-y-2">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <div class="bg-slate-50 p-3 rounded-xl">
-                <span class="font-bold text-slate-800 block mb-1">🛡️ เดือนที่ 1 – 7: สร้างเงินสำรองฉุกเฉิน</span>
-                โอนเงิน <strong>4,500 บ./เดือน</strong> เข้าบัญชีออมทรัพย์ดอกเบี้ยสูง จนครบ <strong>~30,000 บาท</strong> (ครอบคลุมค่ากินอยู่ ~3.5 เดือน) ป้องกันการกดบัตรเครดิตซ้ำเมื่อเกิดเหตุฉุกเฉิน
-              </div>
-              <div class="bg-slate-50 p-3 rounded-xl">
-                <span class="font-bold text-slate-800 block mb-1">⚡ เดือนที่ 8 – 22: เดินหน้าโปะต้นเต็มกำลัง</span>
-                จ่ายค่างวดปกติ 17,000 บ. + โปะเพิ่ม 4,500 บ. = <strong>21,500 บ./เดือน</strong> ในวันตัดรอบบัญชี หนี้จะหมดในเดือนที่ 22 (ไวขึ้น 7 เดือน) และประหยัดดอกเบี้ยได้ ~20,700 บาท
-              </div>
-            </div>
-            <p class="text-xs text-emerald-700 bg-emerald-50 p-2.5 rounded-xl">
-              💡 <strong>ทางลัดเสริม:</strong> หากยื่นรีไฟแนนซ์ลดดอกเบี้ยจาก 15% เหลือ 7%–9% ได้ จะประหยัดดอกเบี้ยเพิ่มอีกเกือบ 25,000 บาท
-            </p>
-          </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-amber-500 border border-slate-200/80">
+          <span class="text-[11px] font-bold uppercase text-amber-600">เฟส 2 • เดือนที่ 23 – 36</span>
+          <h4 class="font-bold text-slate-800 text-sm mt-0.5">สะสมเงินก้อนตั้งต้น ~310,000 บ.</h4>
+          <p class="text-xs text-slate-600 mt-1">นำงบ 21,500 บ./เดือน ที่ปลดล็อกจากหนี้ มาพักในกองทุนตราสารหนี้ระยะสั้น 14 เดือนเพื่อสร้างเงินก้อนแรก</p>
         </div>
-
-        <!-- Phase 2 -->
-        <div onclick="togglePhase('phase2')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-blue-400 transition cursor-pointer">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center font-heading font-bold shrink-0">
-                เฟส 2
-              </div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-blue-700 bg-blue-50 px-2 py-0.5 rounded-md border border-blue-200">เดือนที่ 23 – 36</span>
-                  <h4 class="font-heading font-bold text-sm sm:text-base text-slate-800">ปลดล็อกกระแสเงินสด สะสมทุนก้อนแรก</h4>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">ออมเดือนละ 21,500 บ. (14 เดือน) • ได้เงินตั้งต้น ~310,000 บ.</p>
-              </div>
-            </div>
-            <i id="icon-phase2" class="ph-bold ph-caret-down text-slate-400 text-lg transition-transform"></i>
-          </div>
-          <div id="detail-phase2" class="hidden mt-3 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 space-y-2">
-            <p>เมื่อหนี้หมดในเดือนที่ 22 คุณจะมีกระแสเงินสดอิสระกลับมาเต็มมือเดือนละ <strong>21,500 บาท</strong> (17,000 + 4,500 บ.) โดยยังคงเพดานค่ากินอยู่ 8,000 บ. และงบเที่ยว 500 บ./เดือน ไว้ตามเดิม</p>
-            <div class="bg-blue-50/70 p-3 rounded-xl flex flex-wrap justify-between gap-2 text-xs">
-              <span>• เงินต้นสะสม 14 เดือน: <strong>301,000 บาท</strong></span>
-              <span>• ดอกผลพักเงิน (2%–5%): <strong>~3,300 – 10,000 บาท</strong></span>
-              <span>• งบท่องเที่ยวสะสมครบ 3 ปี: <strong>18,000 บาท</strong></span>
-            </div>
-          </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-teal-500 border border-slate-200/80">
+          <span class="text-[11px] font-bold uppercase text-teal-600">เฟส 3 • ปีที่ 4 – 10</span>
+          <h4 class="font-bold text-slate-800 text-sm mt-0.5">พอร์ต 70/20/10 + Step-Up DCA 5%</h4>
+          <p class="text-xs text-slate-600 mt-1">ลงทุนเงินก้อน 310,000 บ. + ออมเพิ่มปีละ 5% ในพอร์ตหุ้นโลก 70% ตราสารหนี้ 20% ทองคำ/REITs 10% สู่ ~3.40 ล้านบาท</p>
         </div>
-
-        <!-- Phase 3 -->
-        <div onclick="togglePhase('phase3')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-emerald-400 transition cursor-pointer">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-heading font-bold shrink-0">
-                เฟส 3
-              </div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200">ปีที่ 4 – ปีที่ 10</span>
-                  <h4 class="font-heading font-bold text-sm sm:text-base text-slate-800">เร่งพอร์ต 70/20/10 ด้วย Step-Up DCA (+5%/ปี)</h4>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">พอร์ตโตสู่ ~3,395,000 บ. • อำนาจซื้อจริงหลังหักเงินเฟ้อ ~2.53M</p>
-              </div>
-            </div>
-            <i id="icon-phase3" class="ph-bold ph-caret-down text-slate-400 text-lg transition-transform"></i>
-          </div>
-          <div id="detail-phase3" class="hidden mt-3 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 space-y-2">
-            <p>นำเงินก้อน <strong>310,000 บาท</strong> มาลงทุนในพอร์ต <strong>70/20/10</strong> พร้อมปรับเพิ่มยอด DCA รายเดือนขึ้น <strong>5% ทุกเดือนมกราคม</strong> (จาก 21,500 บ. ➔ 28,812 บ./เดือน ในปีที่ 10)</p>
-            <div class="grid grid-cols-2 gap-2 text-xs">
-              <div class="bg-slate-50 p-2.5 rounded-xl">
-                <span class="text-slate-500 block">มูลค่าหน้าบัญชี (ปีที่ 10)</span>
-                <strong class="text-emerald-700 text-sm">~3,395,000 บาท</strong>
-              </div>
-              <div class="bg-slate-50 p-2.5 rounded-xl">
-                <span class="text-slate-500 block">อำนาจซื้อจริง (หักเงินเฟ้อ 3%)</span>
-                <strong class="text-slate-800 text-sm">~2,526,200 บาท</strong>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Phase 4 -->
-        <div onclick="togglePhase('phase4')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-purple-400 transition cursor-pointer">
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center font-heading font-bold shrink-0">
-                เฟส 4
-              </div>
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200">ปีที่ 11 – ปีที่ 20</span>
-                  <h4 class="font-heading font-bold text-sm sm:text-base text-slate-800">จุดทบต้นทวีคูณ สู่พอร์ตเกษียณ 14.2 ล้าน</h4>
-                </div>
-                <p class="text-xs text-slate-500 mt-0.5">สร้างกระแสเงินสดเกษียณ 42,700 – 59,100 บ./เดือน (ไม่กินเงินต้น)</p>
-              </div>
-            </div>
-            <i id="icon-phase4" class="ph-bold ph-caret-down text-slate-400 text-lg transition-transform"></i>
-          </div>
-          <div id="detail-phase4" class="hidden mt-3 pt-3 border-t border-slate-100 text-xs sm:text-sm text-slate-600 space-y-2">
-            <p>เข้าสู่ช่วงที่ดอกผลต่อปีสูงกว่าเงินต้นที่เติมเข้าไปใหม่ หากออมคงที่ 28,812 บ./เดือน พอร์ตจะโตเป็น <strong>~12.81 ล้านบาท</strong> และหากขยับเพิ่ม 5%/ปี ต่อเนื่อง พอร์ตจะแตะ <strong>~14.19 ล้านบาท</strong></p>
-            <div class="bg-purple-50 p-3 rounded-xl text-xs space-y-1">
-              <div>• <strong>กฎการถอนเงิน 4% ต่อปี:</strong> ใช้จ่ายได้ <strong>~47,300 บาท/เดือน</strong> (เทียบเท่าเงินวันนี้ ~26,200 บ.)</div>
-              <div>• <strong>พอร์ตปันผล 5% ต่อปี (ปีที่ 18–20 ปรับสู่ Glide Path):</strong> รับกระแสเงินสด <strong>~59,100 บาท/เดือน</strong> (เทียบเท่าเงินวันนี้ ~32,700 บ.)</div>
-            </div>
-          </div>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-indigo-500 border border-slate-200/80">
+          <span class="text-[11px] font-bold uppercase text-indigo-600">เฟส 4 • ปีที่ 11 – 20</span>
+          <h4 class="font-bold text-slate-800 text-sm mt-0.5">ทบต้นเต็มสูบ สู่พอร์ตเกษียณ 14.19M</h4>
+          <p class="text-xs text-slate-600 mt-1">ปล่อยดอกเบี้ยทบต้นทำงาน และปีที่ 18–20 ปรับเป็นพอร์ตปันผล 5% เพื่อรับกระแสเงินสด ~59,100 บ./เดือน</p>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================ -->
-    <!-- TAB 2: จำลองคำนวณ (SIMULATOR)                               -->
-    <!-- ============================================================ -->
-    <section id="tab-simulator" class="tab-panel hidden space-y-5">
-      <!-- Mode Switcher (โหมด A vs โหมด B) -->
-      <div class="bg-slate-200/80 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5">
-        <button onclick="switchSimMode('compound')" id="btn-sim-compound" class="py-2.5 px-3 rounded-xl font-heading font-semibold text-xs sm:text-sm bg-white text-emerald-700 shadow-sm transition flex items-center justify-center gap-1.5">
-          <i class="ph-bold ph-trend-up text-base"></i> โหมด A: ดอกเบี้ยทบต้น & เงินเฟ้อ
+    <!-- ==================== TAB 2: SIMULATOR ==================== -->
+    <section id="tab-simulator" class="tab-content space-y-4">
+      <!-- แถบแจ้งเตือนเมื่อซิงก์ข้อมูลจากรายรับ-รายจ่ายจริง -->
+      <div id="sync-banner" class="hidden bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-emerald-900">
+          <i class="ph-fill ph-check-circle text-lg text-emerald-600 shrink-0"></i>
+          <span>กำลังจำลองจากยอดออมจริง: <strong id="sync-banner-amount">0</strong> บาท/เดือน (<span id="sync-banner-month"></span>)</span>
+        </div>
+        <button onclick="resetToDefaultSim()" class="text-[11px] text-emerald-700 underline shrink-0">รีเซ็ตค่าแผนเดิม</button>
+      </div>
+
+      <div class="bg-white p-1.5 rounded-xl shadow-sm border border-slate-200/80 grid grid-cols-2 gap-1.5">
+        <button onclick="setSimMode('invest')" id="btn-mode-invest" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-teal-600 text-white shadow-sm transition">
+          จำลองลงทุน (Step-Up & เงินเฟ้อ)
         </button>
-        <button onclick="switchSimMode('debt')" id="btn-sim-debt" class="py-2.5 px-3 rounded-xl font-heading font-semibold text-xs sm:text-sm text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
-          <i class="ph-bold ph-scissors text-base"></i> โหมด B: จำลองแผนปลดหนี้
+        <button onclick="setSimMode('debt')" id="btn-mode-debt" class="py-2 px-3 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-600 hover:bg-slate-100 transition">
+          จำลองโปะหนี้ลดต้นลดดอก
         </button>
       </div>
 
-      <!-- ==================== SIMULATOR MODE A: COMPOUND & STEP-UP ==================== -->
-      <div id="sim-panel-compound" class="space-y-4">
-        <!-- ผลลัพธ์สรุป 4 การ์ด -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
-            <span class="text-[11px] text-slate-500 block">มูลค่าหน้าบัญชี (Nominal)</span>
-            <strong id="simA-nominal" class="font-heading text-base sm:text-lg font-bold text-emerald-600">฿0</strong>
-            <span id="simA-principal-sub" class="text-[10px] text-slate-400 block mt-0.5">เงินต้น: ฿0</span>
-          </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
-            <span class="text-[11px] text-slate-500 block">อำนาจซื้อจริง (หักเงินเฟ้อ)</span>
-            <strong id="simA-real" class="font-heading text-base sm:text-lg font-bold text-blue-600">฿0</strong>
-            <span id="simA-inf-loss" class="text-[10px] text-rose-500 block mt-0.5">เงินเฟ้อลดทอน: -฿0</span>
-          </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
-            <span class="text-[11px] text-slate-500 block">เกษียณ/เดือน (กฎ 4%)</span>
-            <strong id="simA-rule4" class="font-heading text-base sm:text-lg font-bold text-slate-800">฿0</strong>
-            <span id="simA-rule4-real" class="text-[10px] text-slate-400 block mt-0.5">ค่าเงินวันนี้: ฿0</span>
-          </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
-            <span class="text-[11px] text-slate-500 block">เกษียณ/เดือน (ปันผล 5%)</span>
-            <strong id="simA-div5" class="font-heading text-base sm:text-lg font-bold text-purple-600">฿0</strong>
-            <span id="simA-div5-real" class="text-[10px] text-slate-400 block mt-0.5">ค่าเงินวันนี้: ฿0</span>
-          </div>
-        </div>
-
-        <!-- กราฟแสดงผลโหมด A -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-heading font-bold text-sm sm:text-base text-slate-800">กราฟเปรียบเทียบมูลค่าพอร์ต vs อำนาจซื้อจริง</h3>
-            <button onclick="resetSimA()" class="text-xs text-emerald-600 hover:underline font-medium">รีเซ็ตค่าเริ่มต้น</button>
-          </div>
-          <div class="relative w-full h-60 sm:h-64">
-            <canvas id="simCompoundChart"></canvas>
-          </div>
-        </div>
-
-        <!-- สไลเดอร์ปรับค่าโหมด A -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
-          <h4 class="font-heading font-bold text-sm text-slate-700 border-b border-slate-100 pb-2">
-            ปรับสมมติฐานการลงทุน (ลากสไลเดอร์เพื่อคำนวณทันที)
-          </h4>
-
-          <!-- เงินเริ่มต้น -->
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">เงินก้อนเริ่มต้น (Initial)</label>
-              <span id="val-simA-init" class="font-heading font-bold text-emerald-700">310,000 บาท</span>
-            </div>
-            <input type="range" id="inp-simA-init" min="0" max="2000000" step="10000" value="310000" oninput="updateSimA()" />
-          </div>
-
-          <!-- ออมต่อเดือน -->
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">เงินออมเริ่มต้นต่อเดือน (Monthly DCA)</label>
-              <span id="val-simA-monthly" class="font-heading font-bold text-emerald-700">21,500 บาท</span>
-            </div>
-            <input type="range" id="inp-simA-monthly" min="1000" max="100000" step="500" value="21500" oninput="updateSimA()" />
-          </div>
-
-          <!-- Step-Up % -->
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">อัตราเพิ่มเงินออมต่อปี (Step-Up %)</label>
-              <span id="val-simA-stepup" class="font-heading font-bold text-emerald-700">5% ต่อปี</span>
-            </div>
-            <input type="range" id="inp-simA-stepup" min="0" max="15" step="1" value="5" oninput="updateSimA()" />
-          </div>
-
-          <!-- ผลตอบแทนต่อปี % -->
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">ผลตอบแทนคาดหวังต่อปี (Return %)</label>
-              <span id="val-simA-rate" class="font-heading font-bold text-emerald-700">8.0% ต่อปี</span>
-            </div>
-            <input type="range" id="inp-simA-rate" min="1" max="15" step="0.5" value="8" oninput="updateSimA()" />
-          </div>
-
-          <!-- อัตราเงินเฟ้อ % -->
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">อัตราเงินเฟ้อเฉลี่ยต่อปี (Inflation %)</label>
-              <span id="val-simA-inf" class="font-heading font-bold text-rose-600">3.0% ต่อปี</span>
-            </div>
-            <input type="range" id="inp-simA-inf" min="0" max="8" step="0.5" value="3" oninput="updateSimA()" />
-          </div>
-
-          <!-- ระยะเวลา (ปี) -->
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">ระยะเวลาลงทุน (Years)</label>
-              <span id="val-simA-years" class="font-heading font-bold text-emerald-700">17 ปี</span>
-            </div>
-            <input type="range" id="inp-simA-years" min="1" max="30" step="1" value="17" oninput="updateSimA()" />
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== SIMULATOR MODE B: DEBT PAYOFF ==================== -->
-      <div id="sim-panel-debt" class="hidden space-y-4">
-        <!-- ผลลัพธ์สรุปหนี้ -->
+      <!-- Mode A: Investment Simulator -->
+      <div id="sim-invest-box" class="space-y-4">
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
-            <span class="text-[11px] text-slate-500 block">หมดหนี้เร็วขึ้น</span>
-            <strong id="simB-months-saved" class="font-heading text-lg sm:text-xl font-bold text-emerald-600">7 เดือน</strong>
-            <span id="simB-months-compare" class="text-[10px] text-slate-400 block mt-0.5">จาก 29 ด. เหลือ 22 ด.</span>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p class="text-[11px] text-slate-500">มูลค่าหน้าบัญชี (Nominal)</p>
+            <p id="res-nominal" class="text-base sm:text-lg font-heading font-bold text-teal-600 mt-0.5">฿0</p>
+            <p id="res-principal-sub" class="text-[10px] text-slate-400 mt-0.5">เงินต้น: ฿0</p>
           </div>
-          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80">
-            <span class="text-[11px] text-slate-500 block">ประหยัดดอกเบี้ยได้</span>
-            <strong id="simB-interest-saved" class="font-heading text-lg sm:text-xl font-bold text-amber-600">฿20,700</strong>
-            <span id="simB-interest-compare" class="text-[10px] text-slate-400 block mt-0.5">ดอกเบี้ยรวม: ฿57,200</span>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p class="text-[11px] text-slate-500">อำนาจซื้อจริง (หลังหักเงินเฟ้อ)</p>
+            <p id="res-real" class="text-base sm:text-lg font-heading font-bold text-indigo-600 mt-0.5">฿0</p>
+            <p id="res-inf-loss" class="text-[10px] text-rose-500 mt-0.5">เงินเฟ้อลดทอน: -฿0</p>
           </div>
-          <div class="col-span-2 sm:col-span-1 bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
-            <span class="text-[11px] text-emerald-800 block">เงินสดอิสระหลังหมดหนี้</span>
-            <strong id="simB-freed-cash" class="font-heading text-lg sm:text-xl font-bold text-emerald-700">฿21,500 / ด.</strong>
-            <span class="text-[10px] text-emerald-600 block mt-0.5">พร้อมนำไปลงทุนสร้างพอร์ตต่อ</span>
+          <div class="col-span-2 sm:col-span-1 bg-slate-900 text-white p-3.5 rounded-2xl shadow-sm">
+            <p class="text-[11px] text-teal-300">กระแสเงินสดเกษียณ/เดือน</p>
+            <div class="flex items-baseline justify-between sm:block mt-0.5">
+              <p id="res-swr4" class="text-base sm:text-lg font-heading font-bold text-amber-300">฿0 <span class="text-[10px] font-normal text-slate-400">(กฎ 4%)</span></p>
+              <p id="res-div5" class="text-xs text-emerald-400 mt-0.5">ปันผล 5%: ฿0/ด.</p>
+            </div>
           </div>
         </div>
 
-        <!-- กราฟแสดงผลโหมด B -->
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <div class="flex items-center justify-between mb-2">
-            <h3 class="font-heading font-bold text-sm sm:text-base text-slate-800">กราฟเปรียบเทียบยอดหนี้คงเหลือ: จ่ายปกติ vs โปะเพิ่ม</h3>
-            <button onclick="resetSimB()" class="text-xs text-emerald-600 hover:underline font-medium">รีเซ็ตค่าเริ่มต้น</button>
-          </div>
-          <div class="relative w-full h-60 sm:h-64">
-            <canvas id="simDebtChart"></canvas>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="relative h-56 sm:h-64 w-full">
+            <canvas id="investChart"></canvas>
           </div>
         </div>
 
-        <!-- สไลเดอร์ปรับค่าโหมด B -->
-        <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
-          <h4 class="font-heading font-bold text-sm text-slate-700 border-b border-slate-100 pb-2">
-            ปรับข้อมูลสินเชื่อลดต้นลดดอกของคุณ
-          </h4>
-
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">ยอดหนี้คงเหลือปัจจุบัน</label>
-              <span id="val-simB-debt" class="font-heading font-bold text-slate-800">400,000 บาท</span>
-            </div>
-            <input type="range" id="inp-simB-debt" min="50000" max="1500000" step="10000" value="400000" oninput="updateSimB()" />
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-800">ปรับสมมติฐานการลงทุน</h3>
+            <button onclick="switchTab('cashflow')" class="text-xs font-semibold text-teal-600 hover:underline flex items-center gap-1">
+              <i class="ph-bold ph-arrow-left"></i> ดึงยอดจากรายรับ-รายจ่ายจริง
+            </button>
           </div>
 
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">ค่างวดปกติต่อเดือน</label>
-              <span id="val-simB-base" class="font-heading font-bold text-slate-800">17,000 บาท</span>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">เงินก้อนเริ่มต้น</span>
+                <span id="lbl-initial" class="font-bold text-teal-700">310,000 บาท</span>
+              </div>
+              <input type="range" id="inp-initial" min="0" max="5000000" step="10000" value="310000" oninput="updateInvestSim()" />
             </div>
-            <input type="range" id="inp-simB-base" min="3000" max="50000" step="500" value="17000" oninput="updateSimB()" />
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">เงินออม/ลงทุนต่อเดือน</span>
+                <span id="lbl-monthly" class="font-bold text-teal-700">21,500 บาท</span>
+              </div>
+              <input type="range" id="inp-monthly" min="0" max="100000" step="500" value="21500" oninput="updateInvestSim()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">เพิ่มยอดออมต่อปี (Step-Up)</span>
+                <span id="lbl-stepup" class="font-bold text-teal-700">5% / ปี</span>
+              </div>
+              <input type="range" id="inp-stepup" min="0" max="15" step="1" value="5" oninput="updateInvestSim()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">ผลตอบแทนคาดหวังต่อปี</span>
+                <span id="lbl-rate" class="font-bold text-teal-700">8.0%</span>
+              </div>
+              <input type="range" id="inp-rate" min="1" max="15" step="0.5" value="8" oninput="updateInvestSim()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">ระยะเวลาลงทุน (ปี)</span>
+                <span id="lbl-years" class="font-bold text-teal-700">17 ปี</span>
+              </div>
+              <input type="range" id="inp-years" min="1" max="30" step="1" value="17" oninput="updateInvestSim()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">อัตราเงินเฟ้อเฉลี่ยต่อปี</span>
+                <span id="lbl-inf" class="font-bold text-rose-600">3.0%</span>
+              </div>
+              <input type="range" id="inp-inf" min="0" max="8" step="0.5" value="3" oninput="updateInvestSim()" />
+            </div>
           </div>
+        </div>
+      </div>
 
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">ยอดโปะเพิ่มต่อเดือน</label>
-              <span id="val-simB-extra" class="font-heading font-bold text-emerald-700">4,500 บาท</span>
-            </div>
-            <input type="range" id="inp-simB-extra" min="0" max="30000" step="500" value="4500" oninput="updateSimB()" />
+      <!-- Mode B: Debt Payoff Simulator -->
+      <div id="sim-debt-box" class="hidden space-y-4">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p class="text-[11px] text-slate-500">ระยะเวลาหมดหนี้</p>
+            <p id="res-debt-months" class="text-base sm:text-lg font-heading font-bold text-teal-600 mt-0.5">22 เดือน</p>
+            <p id="res-debt-saved-m" class="text-[10px] text-emerald-600 mt-0.5">เร็วขึ้น 7 เดือน</p>
           </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p class="text-[11px] text-slate-500">ดอกเบี้ยที่ประหยัดได้</p>
+            <p id="res-debt-saved-int" class="text-base sm:text-lg font-heading font-bold text-emerald-600 mt-0.5">฿20,700</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">เทียบกับจ่ายขั้นต่ำ</p>
+          </div>
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm">
+            <p class="text-[11px] text-slate-500">ดอกเบี้ยจ่ายรวม</p>
+            <p id="res-debt-tot-int" class="text-base sm:text-lg font-heading font-bold text-rose-600 mt-0.5">฿57,200</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">ลดต้นลดดอก</p>
+          </div>
+        </div>
 
-          <div>
-            <div class="flex justify-between text-xs sm:text-sm mb-1.5">
-              <label class="font-medium text-slate-700">อัตราดอกเบี้ยต่อปี (%)</label>
-              <span id="val-simB-rate" class="font-heading font-bold text-rose-600">15.0% ต่อปี</span>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="relative h-56 sm:h-64 w-full">
+            <canvas id="debtChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
+          <h3 class="text-sm font-bold text-slate-800">ปรับสมมติฐานหนี้สิน</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">ยอดหนี้คงเหลือ</span>
+                <span id="lbl-d-bal" class="font-bold text-slate-800">400,000 บาท</span>
+              </div>
+              <input type="range" id="inp-d-bal" min="50000" max="1500000" step="10000" value="400000" oninput="updateDebtSim()" />
             </div>
-            <input type="range" id="inp-simB-rate" min="2" max="25" step="0.5" value="15" oninput="updateSimB()" />
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">ดอกเบี้ยต่อปี (%)</span>
+                <span id="lbl-d-rate" class="font-bold text-rose-600">15.0%</span>
+              </div>
+              <input type="range" id="inp-d-rate" min="3" max="25" step="0.5" value="15" oninput="updateDebtSim()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">ค่างวดปกติต่อเดือน</span>
+                <span id="lbl-d-base" class="font-bold text-slate-800">17,000 บาท</span>
+              </div>
+              <input type="range" id="inp-d-base" min="3000" max="50000" step="500" value="17000" oninput="updateDebtSim()" />
+            </div>
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-600">ยอดโปะเพิ่มต่อเดือน</span>
+                <span id="lbl-d-extra" class="font-bold text-teal-700">4,500 บาท</span>
+              </div>
+              <input type="range" id="inp-d-extra" min="0" max="30000" step="500" value="4500" oninput="updateDebtSim()" />
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================ -->
-    <!-- TAB 3: จัดพอร์ต 70/20/10 (PORTFOLIO)                        -->
-    <!-- ============================================================ -->
-    <section id="tab-portfolio" class="tab-panel hidden space-y-5">
-      <!-- ช่องกรอกจำนวนเงินคำนวณอัตโนมัติ -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
-        <h2 class="font-heading font-bold text-base sm:text-lg text-slate-800 mb-1">
-          คำนวณสัดส่วนจัดพอร์ต 70 / 20 / 10 อัตโนมัติ
-        </h2>
-        <p class="text-xs text-slate-500 mb-4">
-          กรอกจำนวนเงินก้อนตั้งต้นและเงิน DCA รายเดือน ระบบจะแบ่งสัดส่วนสินทรัพย์ให้ทันที
-        </p>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">เงินก้อนตั้งต้น (บาท)</label>
-            <div class="relative">
-              <input type="number" id="port-lumpsum" value="310000" min="0" step="1000" oninput="updatePortfolio()"
-                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-heading font-bold text-slate-800 text-base focus:outline-none focus:border-emerald-500" />
-              <span class="absolute right-3 top-2.5 text-xs text-slate-400">บาท</span>
-            </div>
+    <!-- ==================== TAB 3: PORTFOLIO 70/20/10 ==================== -->
+    <section id="tab-portfolio" class="tab-content space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">สัดส่วนพอร์ต 70 / 20 / 10</h2>
+            <p class="text-xs text-slate-500">คำนวณยอดซื้อแยกตามสินทรัพย์ให้อัตโนมัติ</p>
           </div>
+          <button onclick="syncCashflowToPortfolio()" class="bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition">
+            ใช้ยอดออมจากรายรับ-รายจ่าย
+          </button>
+        </div>
 
-          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
-            <label class="block text-xs font-semibold text-slate-600 mb-1">เงินลงทุนรายเดือน DCA (บาท)</label>
-            <div class="relative">
-              <input type="number" id="port-monthly" value="21500" min="0" step="500" oninput="updatePortfolio()"
-                class="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 font-heading font-bold text-emerald-700 text-base focus:outline-none focus:border-emerald-500" />
-              <span class="absolute right-3 top-2.5 text-xs text-slate-400">บาท/ด.</span>
-            </div>
+        <div class="grid grid-cols-2 gap-3 mb-4">
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <label class="block text-[11px] text-slate-500 mb-1">เงินก้อนลงทุน (บาท)</label>
+            <input type="number" id="port-lump" value="310000" oninput="updatePortfolioCalc()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-slate-800 focus:outline-none focus:border-teal-500" />
+          </div>
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+            <label class="block text-[11px] text-slate-500 mb-1">ยอด DCA ต่อเดือน (บาท)</label>
+            <input type="number" id="port-dca" value="21500" oninput="updatePortfolioCalc()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-teal-700 focus:outline-none focus:border-teal-500" />
           </div>
         </div>
 
-        <!-- Doughnut Chart + Breakdown List -->
-        <div class="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
-          <div class="md:col-span-5 relative h-56 flex items-center justify-center">
-            <canvas id="portfolioDoughnut"></canvas>
-            <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span class="text-[11px] text-slate-400">ผลตอบแทนคาดหวัง</span>
-              <strong class="font-heading text-lg font-bold text-emerald-700">~7–8%/ปี</strong>
-            </div>
-          </div>
-
-          <div class="md:col-span-7 space-y-3">
-            <!-- หมวด 1: หุ้นต่างประเทศ 70% -->
-            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-heading font-bold text-sm text-emerald-900 flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-full bg-emerald-500"></span> 1. หุ้นต่างประเทศ (70%)
-                </span>
-                <span class="text-xs font-bold text-emerald-700 bg-white px-2 py-0.5 rounded-md shadow-xs">Core Growth</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-xs mt-2 pt-2 border-t border-emerald-200/50">
-                <div>
-                  <span class="text-slate-500 block">เงินก้อนตั้งต้น:</span>
-                  <strong id="port-eq-lump" class="font-heading text-sm text-slate-800">฿217,000</strong>
-                </div>
-                <div>
-                  <span class="text-slate-500 block">DCA รายเดือน:</span>
-                  <strong id="port-eq-month" class="font-heading text-sm text-emerald-700">฿15,050 / ด.</strong>
-                </div>
-              </div>
-              <div class="mt-2 text-[11px] text-slate-600 space-y-0.5">
-                <div>• <strong>S&P 500 / หุ้นโลก (55%):</strong> เงินก้อน <span id="port-us-lump" class="font-semibold">฿170,500</span> | เดือนละ <span id="port-us-month" class="font-semibold">฿11,825</span></div>
-                <div>• <strong>หุ้นเอเชียเติบโต / Tech (15%):</strong> เงินก้อน <span id="port-asia-lump" class="font-semibold">฿46,500</span> | เดือนละ <span id="port-asia-month" class="font-semibold">฿3,225</span></div>
-              </div>
-            </div>
-
-            <!-- หมวด 2: ตราสารหนี้ 20% -->
-            <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200/80">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-heading font-bold text-sm text-blue-900 flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-full bg-blue-500"></span> 2. ตราสารหนี้ไทย/โลก (20%)
-                </span>
-                <span class="text-xs font-bold text-blue-700 bg-white px-2 py-0.5 rounded-md shadow-xs">Stabilizer</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-xs mt-2 pt-2 border-t border-blue-200/50">
-                <div>
-                  <span class="text-slate-500 block">เงินก้อนตั้งต้น:</span>
-                  <strong id="port-bond-lump" class="font-heading text-sm text-slate-800">฿62,000</strong>
-                </div>
-                <div>
-                  <span class="text-slate-500 block">DCA รายเดือน:</span>
-                  <strong id="port-bond-month" class="font-heading text-sm text-blue-700">฿4,300 / ด.</strong>
-                </div>
-              </div>
-              <p class="mt-1.5 text-[11px] text-slate-600">กันชนลดความผันผวนช่วงหุ้นตก และเป็นกระสุนสำรองสำหรับปรับสมดุลพอร์ต</p>
-            </div>
-
-            <!-- หมวด 3: สินทรัพย์ทางเลือก 10% -->
-            <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
-              <div class="flex items-center justify-between mb-1">
-                <span class="font-heading font-bold text-sm text-amber-900 flex items-center gap-2">
-                  <span class="w-3 h-3 rounded-full bg-amber-500"></span> 3. สินทรัพย์ทางเลือก (10%)
-                </span>
-                <span class="text-xs font-bold text-amber-700 bg-white px-2 py-0.5 rounded-md shadow-xs">Inflation Hedge</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2 text-xs mt-2 pt-2 border-t border-amber-200/50">
-                <div>
-                  <span class="text-slate-500 block">เงินก้อนตั้งต้น:</span>
-                  <strong id="port-alt-lump" class="font-heading text-sm text-slate-800">฿31,000</strong>
-                </div>
-                <div>
-                  <span class="text-slate-500 block">DCA รายเดือน:</span>
-                  <strong id="port-alt-month" class="font-heading text-sm text-amber-700">฿2,150 / ด.</strong>
-                </div>
-              </div>
-              <div class="mt-1.5 text-[11px] text-slate-600">
-                • <strong>ทองคำ (5%):</strong> <span id="port-gold-month" class="font-semibold">฿1,075/ด.</span> | <strong>กองทุนอสังหาฯ/REITs (5%):</strong> <span id="port-reit-month" class="font-semibold">฿1,075/ด.</span>
-              </div>
-            </div>
-          </div>
+        <div class="relative h-52 w-full">
+          <canvas id="portfolioChart"></canvas>
         </div>
       </div>
 
-      <!-- กลยุทธ์บริหารพอร์ต Rebalancing & Glide Path -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2.5">
-            <i class="ph-bold ph-scales text-xl"></i>
+      <div class="space-y-3">
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-teal-500 border border-slate-200/80">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-bold text-teal-700">1. หุ้นต่างประเทศ (70%) — Core Growth</span>
+              <p class="text-xs text-slate-500 mt-0.5">กองทุนดัชนี S&P 500 / หุ้นโลก (55%) + หุ้นเอเชีย/เทคฯ (15%)</p>
+            </div>
+            <div class="text-right">
+              <p id="p-eq-dca" class="text-sm font-heading font-bold text-teal-700">15,050 บ./ด.</p>
+              <p id="p-eq-lump" class="text-[11px] text-slate-400">ก้อน: 217,000 บ.</p>
+            </div>
           </div>
-          <h3 class="font-heading font-bold text-sm sm:text-base text-slate-800 mb-1">
-            1. ปรับสมดุลพอร์ตปีละครั้ง (Annual Rebalancing)
-          </h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            ทุกเดือนธันวาคม หากหุ้นต่างประเทศโตเกิน <strong>75%</strong> ให้ขายทำกำไรส่วนเกินย้ายมาพักในตราสารหนี้ และหากหุ้นตกจนสัดส่วนเหลือ <strong>60%</strong> ให้โยกเงินจากตราสารหนี้มาช้อนซื้อหุ้นเพิ่ม ช่วยบังคับให้พอร์ต <strong>"ขายแพง-ซื้อถูก"</strong> อัตโนมัติ
-          </p>
         </div>
 
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/80">
-          <div class="w-9 h-9 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-2.5">
-            <i class="ph-bold ph-shield-check text-xl"></i>
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-indigo-500 border border-slate-200/80">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-bold text-indigo-700">2. ตราสารหนี้ (20%) — Stabilizer</span>
+              <p class="text-xs text-slate-500 mt-0.5">กองทุนตราสารหนี้ไทยระยะสั้น-กลาง / ตราสารหนี้โลก</p>
+            </div>
+            <div class="text-right">
+              <p id="p-bd-dca" class="text-sm font-heading font-bold text-indigo-700">4,300 บ./ด.</p>
+              <p id="p-bd-lump" class="text-[11px] text-slate-400">ก้อน: 62,000 บ.</p>
+            </div>
           </div>
-          <h3 class="font-heading font-bold text-sm sm:text-base text-slate-800 mb-1">
-            2. ลดความเสี่ยงช่วงท้าย (Glide Path ปีที่ 18–20)
-          </h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            เมื่อเข้าสู่ <strong>ปีที่ 18–20</strong> (ก่อนเกษียณ) ให้ทยอยลดสัดส่วนหุ้นเติบโตจาก 70% เหลือ <strong>30%–40%</strong> และย้ายเข้า <strong>ตราสารหนี้คุณภาพดี หุ้นปันผลทั่วโลก และ REITs</strong> (60%–70%) เพื่อล็อกกำไรก้อนใหญ่และเปลี่ยนพอร์ตให้จ่ายปันผล ~5% ต่อปี
-          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-amber-500 border border-slate-200/80">
+          <div class="flex justify-between items-start">
+            <div>
+              <span class="text-xs font-bold text-amber-700">3. สินทรัพย์ทางเลือก (10%) — Inflation Hedge</span>
+              <p class="text-xs text-slate-500 mt-0.5">กองทุนทองคำ (5%) + กองทุนอสังหาริมทรัพย์ / REITs (5%)</p>
+            </div>
+            <div class="text-right">
+              <p id="p-alt-dca" class="text-sm font-heading font-bold text-amber-700">2,150 บ./ด.</p>
+              <p id="p-alt-lump" class="text-[11px] text-slate-400">ก้อน: 31,000 บ.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- ============================================================ -->
-    <!-- TAB 4: เช็กลิสต์วินัย (CHECKLIST)                           -->
-    <!-- ============================================================ -->
-    <section id="tab-checklist" class="tab-panel hidden space-y-4">
-      <!-- Progress Card & Backup Tools -->
-      <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+    <!-- ==================== TAB 4: CHECKLIST ==================== -->
+    <section id="tab-checklist" class="tab-content space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between mb-2">
           <div>
-            <h2 class="font-heading font-bold text-base sm:text-lg text-slate-800">
-              เช็กลิสต์ติดตามวินัยการเงิน (แผน 20 ปี)
-            </h2>
-            <p class="text-xs text-slate-500">บันทึกอัตโนมัติในเครื่องของคุณ (localStorage)</p>
+            <h2 class="text-base font-bold text-slate-800">เช็กลิสต์ติดตามวินัยการเงิน</h2>
+            <p class="text-xs text-slate-500">บันทึกอัตโนมัติในเครื่องของคุณ</p>
           </div>
-          <span id="checklist-percent" class="font-heading font-bold text-xl text-emerald-600">0%</span>
+          <span id="check-progress-text" class="text-sm font-heading font-bold text-teal-600">0 / 11</span>
         </div>
-
-        <!-- Progress Bar -->
-        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-3">
-          <div id="checklist-bar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="check-progress-bar" class="bg-gradient-to-r from-teal-500 to-emerald-500 h-full transition-all duration-300" style="width: 0%"></div>
         </div>
-
-        <!-- ปุ่ม Export / Copy / Reset สำหรับสำรองข้อมูล -->
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
-          <span id="checklist-count" class="text-xs font-medium text-slate-600">สำเร็จแล้ว 0 จาก 11 รายการ</span>
-          <div class="flex items-center gap-1.5">
-            <button onclick="exportChecklistJSON()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-1 transition">
-              <i class="ph-bold ph-file-js text-sm text-emerald-600"></i> Export JSON
-            </button>
-            <button onclick="copyChecklistJSON()" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-medium flex items-center gap-1 transition">
-              <i class="ph-bold ph-copy text-sm text-blue-600"></i> คัดลอกสำรอง
-            </button>
-            <button onclick="resetChecklist()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-medium flex items-center gap-1 transition">
-              <i class="ph-bold ph-arrow-counter-clockwise text-sm"></i> ล้างค่า
-            </button>
-          </div>
+        <div class="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-100">
+          <button onclick="exportChecklistJSON()" class="flex items-center gap-1.5 bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-medium active:scale-95 transition">
+            <i class="ph-bold ph-file-code"></i> Export JSON
+          </button>
+          <button onclick="resetChecklist()" class="flex items-center gap-1.5 bg-rose-50 text-rose-600 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-medium active:scale-95 transition">
+            <i class="ph-bold ph-arrow-counter-clockwise"></i> รีเซ็ตติ๊ก
+          </button>
         </div>
       </div>
 
-      <!-- รายการ Checklist แบ่งตามหมวดหมู่ (สร้างผ่าน JS) -->
       <div id="checklist-container" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: CASHFLOW (รายรับ-รายจ่ายจริง) ==================== -->
+    <section id="tab-cashflow" class="tab-content space-y-4">
+      <!-- Header Card + Month Picker -->
+      <div class="bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 rounded-2xl p-5 text-white shadow-lg">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">Real Cashflow Tracker</span>
+            <h2 class="text-lg sm:text-xl font-bold mt-1">บันทึกรายรับ - รายจ่ายจริง</h2>
+          </div>
+          <input type="month" id="cf-month-picker" onchange="changeCashflowMonth()" class="bg-slate-800 border border-slate-600 text-white text-xs rounded-xl px-2.5 py-2 focus:outline-none focus:border-teal-400" />
+        </div>
+
+        <!-- 3 KPI Summary -->
+        <div class="grid grid-cols-3 gap-2.5 pt-3 border-t border-slate-700/80">
+          <div class="bg-slate-800/60 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-400">รายรับรวมจริง</p>
+            <p id="cf-total-inc" class="text-sm sm:text-base font-heading font-bold text-emerald-400 mt-0.5">฿0</p>
+          </div>
+          <div class="bg-slate-800/60 p-2.5 rounded-xl">
+            <p class="text-[11px] text-slate-400">รายจ่ายรวมจริง</p>
+            <p id="cf-total-exp" class="text-sm sm:text-base font-heading font-bold text-rose-400 mt-0.5">฿0</p>
+          </div>
+          <div class="bg-teal-950/80 border border-teal-500/30 p-2.5 rounded-xl">
+            <p class="text-[11px] text-teal-300">เหลือออม/ลงทุนจริง</p>
+            <p id="cf-net-save" class="text-sm sm:text-base font-heading font-bold text-amber-300 mt-0.5">฿0</p>
+          </div>
+        </div>
+
+        <!-- Action Link to Simulator & Portfolio -->
+        <div class="mt-4 pt-3 border-t border-slate-700/80 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+          <p id="cf-plan-compare" class="text-[11px] text-slate-300">เปรียบเทียบเป้าหมายแผนเดิม: 0 บาท/เดือน</p>
+          <div class="flex gap-2">
+            <button onclick="syncToSimulatorAndOpen()" class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 bg-teal-500 hover:bg-teal-400 text-slate-950 font-heading font-bold px-3.5 py-2 rounded-xl text-xs shadow-md active:scale-95 transition">
+              <i class="ph-bold ph-chart-line-up text-sm"></i>
+              <span>จำลองทบต้นจากยอดจริงนี้</span>
+            </button>
+            <button onclick="syncCashflowToPortfolio(true)" class="flex items-center justify-center gap-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold px-3 py-2 rounded-xl text-xs transition" title="ส่งยอดเข้าหน้าจัดพอร์ต 70/20/10">
+              <i class="ph-bold ph-chart-pie-slice"></i>
+              <span class="hidden sm:inline">จัดพอร์ต</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form กรอกรายรับ-รายจ่าย -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-800">เพิ่มรายการรับ / จ่าย</h3>
+          <button onclick="loadSampleTemplateForMonth()" class="text-[11px] text-teal-600 hover:underline font-medium">
+            + โหลดรายการตั้งต้นตามแผน (เงินเดือน/หนี้/กินอยู่)
+          </button>
+        </div>
+
+        <form onsubmit="addCashflowItem(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+          <div class="sm:col-span-3">
+            <select id="cf-type" onchange="updateCategoryOptions()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500">
+              <option value="income">➕ รายรับ (+)</option>
+              <option value="expense" selected>➖ รายจ่าย (-)</option>
+            </select>
+          </div>
+          <div class="sm:col-span-3">
+            <select id="cf-category" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500"></select>
+          </div>
+          <div class="sm:col-span-3">
+            <input type="text" id="cf-note" placeholder="รายละเอียด (เช่น เงินเดือน, ค่าข้าว)" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-teal-500" />
+          </div>
+          <div class="sm:col-span-3 flex gap-1.5">
+            <input type="number" id="cf-amount" placeholder="จำนวนเงิน (บาท)" min="1" step="any" required class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-teal-500" />
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 active:scale-95 transition">
+              เพิ่ม
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- กราฟสัดส่วนรายจ่ายจริง + รายการธุรกรรม -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+        <div class="md:col-span-5 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <h3 class="text-sm font-bold text-slate-800 mb-2">สัดส่วนรายจ่ายจริงเดือนนี้</h3>
+          <div class="relative h-48 w-full">
+            <canvas id="cashflowChart"></canvas>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-800">รายการบันทึกประจำเดือน</h3>
+            <span id="cf-item-count" class="text-xs text-slate-400">0 รายการ</span>
+          </div>
+          <div id="cf-list-container" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
     </section>
 
   </main>
 
-  <!-- ==================== MOBILE BOTTOM NAVIGATION BAR ==================== -->
-  <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] pb-safe">
-    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
-      <button onclick="switchTab('roadmap')" data-tab="roadmap" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-heading font-medium transition">
-        <i class="ph-bold ph-map-trifold text-xl mb-0.5"></i>
-        <span>แผน 20 ปี</span>
+  <!-- Mobile Bottom Navigation (5 Tabs รวมรายรับ-รายจ่ายข้างเช็กลิสต์) -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+    <div class="grid grid-cols-5 h-16">
+      <button onclick="switchTab('roadmap')" id="nav-roadmap" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-teal-600 font-semibold">
+        <i class="ph-fill ph-path text-lg"></i>
+        <span class="text-[10px]">แผน 20 ปี</span>
       </button>
-      <button onclick="switchTab('simulator')" data-tab="simulator" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-heading font-medium transition">
-        <i class="ph-bold ph-calculator text-xl mb-0.5"></i>
-        <span>จำลองคำนวณ</span>
+      <button onclick="switchTab('simulator')" id="nav-simulator" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <i class="ph-bold ph-sliders-horizontal text-lg"></i>
+        <span class="text-[10px]">จำลอง</span>
       </button>
-      <button onclick="switchTab('portfolio')" data-tab="portfolio" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-heading font-medium transition">
-        <i class="ph-bold ph-chart-pie-slice text-xl mb-0.5"></i>
-        <span>พอร์ต 70/20/10</span>
+      <button onclick="switchTab('portfolio')" id="nav-portfolio" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <i class="ph-bold ph-chart-pie-slice text-lg"></i>
+        <span class="text-[10px]">พอร์ต</span>
       </button>
-      <button onclick="switchTab('checklist')" data-tab="checklist" class="nav-btn-mobile flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-heading font-medium transition">
-        <i class="ph-bold ph-check-square-offset text-xl mb-0.5"></i>
-        <span>เช็กลิสต์</span>
+      <button onclick="switchTab('checklist')" id="nav-checklist" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <i class="ph-bold ph-check-square-offset text-lg"></i>
+        <span class="text-[10px]">เช็กลิสต์</span>
+      </button>
+      <button onclick="switchTab('cashflow')" id="nav-cashflow" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400">
+        <i class="ph-bold ph-wallet text-lg"></i>
+        <span class="text-[10px]">รับ-จ่าย</span>
       </button>
     </div>
   </nav>
 
-  <!-- ==================== MODAL: คู่มือสำรองโค้ดใน GitHub & เปิดบนมือถือ ==================== -->
-  <div id="github-modal" class="fixed inset-0 z-50 hidden bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2">
-          <i class="ph-bold ph-github-logo text-2xl text-slate-900"></i>
-          <h3 class="font-heading font-bold text-base text-slate-800">วิธีเก็บโค้ดใน GitHub & เปิดบนมือถือ</h3>
-        </div>
-        <button onclick="closeGithubModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600">
-          <i class="ph-bold ph-x"></i>
-        </button>
-      </div>
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-300"></div>
 
-      <ol class="text-xs sm:text-sm text-slate-600 space-y-2.5 list-decimal list-inside leading-relaxed">
-        <li>กดปุ่ม <strong class="text-emerald-700">"โหลด index.html"</strong> ที่มุมขวาบน เพื่อบันทึกไฟล์เว็บแอปนี้ลงในเครื่องของคุณ</li>
-        <li>เข้าเว็บไซต์ <strong>github.com</strong> ล็อกอินและกด <strong>New Repository</strong> ตั้งชื่อว่า <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-mono text-xs">compound-wealth</code> (เลือก Public)</li>
-        <li>กด <strong>Add file ➔ Upload files</strong> แล้วอัปโหลดไฟล์ <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800 font-mono text-xs">index.html</code> จากนั้นกด <strong>Commit changes</strong></li>
-        <li>ไปที่เมนู <strong>Settings ➔ Pages</strong> ของ Repository นั้น เลือก Branch เป็น <strong>main</strong> แล้วกด <strong>Save</strong></li>
-        <li>รอ 1 นาที คุณจะได้ลิงก์เว็บส่วนตัว (เช่น <code class="bg-emerald-50 text-emerald-800 px-1.5 py-0.5 rounded text-xs">username.github.io/compound-wealth</code>) สามารถเปิดบน iPhone แล้วกด <strong>Share ➔ Add to Home Screen</strong> เพื่อใช้งานเหมือนแอปจริงได้ทันที!</li>
-      </ol>
-
-      <div class="pt-2 flex justify-end gap-2">
-        <button onclick="downloadSelfHTML()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5">
-          <i class="ph-bold ph-download-simple"></i> ดาวน์โหลด index.html ตอนนี้
-        </button>
-        <button onclick="closeGithubModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
-          ปิดหน้าต่าง
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== TOAST NOTIFICATION ==================== -->
-  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg border border-slate-700 flex items-center gap-2">
-    <i class="ph-bold ph-check-circle text-emerald-400 text-base"></i>
-    <span id="toast-msg">บันทึกเรียบร้อย</span>
-  </div>
-
-  <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    // ---------------------------------------------------------
-    // 1. UTILITIES & FORMATTERS
-    // ---------------------------------------------------------
-    const fmtTHB = (num) => {
-      if (isNaN(num)) return '฿0';
-      return '฿' + Math.round(num).toLocaleString('th-TH');
-    };
-
-    const fmtCompact = (num) => {
-      const abs = Math.abs(num);
-      const sign = num < 0 ? '-' : '';
-      if (abs >= 1000000) return sign + (abs / 1000000).toFixed(2) + 'M';
-      if (abs >= 1000) return sign + Math.round(abs / 1000) + 'K';
-      return sign + Math.round(abs);
-    };
+    const fmtTHB = (num) => '฿' + Math.round(num).toLocaleString('th-TH');
+    const fmtNum = (num) => Math.round(num).toLocaleString('th-TH');
 
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toast-msg').textContent = msg;
-      toast.classList.remove('hidden');
-      setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2600);
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      setTimeout(() => el.classList.add('opacity-0'), 2600);
     }
 
-    // ---------------------------------------------------------
-    // 2. TAB NAVIGATION & ACCORDION
-    // ---------------------------------------------------------
-    let currentTab = 'roadmap';
+    // ==================== TAB NAVIGATION ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + tabId).classList.add('active');
 
-    function switchTab(tabName) {
-      currentTab = tabName;
-      // ซ่อนทุก Panel
-      document.querySelectorAll('.tab-panel').forEach(el => el.classList.add('hidden'));
-      // แสดง Panel ที่เลือก
-      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
-
-      // อัปเดตสไตล์ปุ่ม Desktop
-      document.querySelectorAll('.nav-btn-desktop').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add('bg-emerald-600', 'text-white', 'shadow-sm');
-          btn.classList.remove('text-slate-300', 'hover:bg-slate-700/60');
-        } else {
-          btn.classList.remove('bg-emerald-600', 'text-white', 'shadow-sm');
-          btn.classList.add('text-slate-300', 'hover:bg-slate-700/60');
-        }
+      // Mobile Nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('text-teal-600', 'font-semibold');
+        btn.classList.add('text-slate-400');
       });
-
-      // อัปเดตสไตล์ปุ่ม Mobile Bottom Nav
-      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
-        if (btn.dataset.tab === tabName) {
-          btn.classList.add('text-emerald-600', 'bg-emerald-50');
-          btn.classList.remove('text-slate-500');
-        } else {
-          btn.classList.remove('text-emerald-600', 'bg-emerald-50');
-          btn.classList.add('text-slate-500');
-        }
-      });
-
-      // สั่ง Resize กราฟเมื่อสลับแท็บเพื่อให้ Canvas คำนวณขนาดถูกต้องบนมือถือ
-      if (tabName === 'roadmap' && roadmapChartInstance) roadmapChartInstance.resize();
-      if (tabName === 'simulator') {
-        if (simCompoundChartInstance) simCompoundChartInstance.resize();
-        if (simDebtChartInstance) simDebtChartInstance.resize();
+      const activeNav = document.getElementById('nav-' + tabId);
+      if (activeNav) {
+        activeNav.classList.remove('text-slate-400');
+        activeNav.classList.add('text-teal-600', 'font-semibold');
       }
-      if (tabName === 'portfolio' && portfolioChartInstance) portfolioChartInstance.resize();
+
+      // Desktop Nav
+      document.querySelectorAll('.dnav-btn').forEach(btn => {
+        btn.classList.remove('bg-teal-600', 'text-white');
+        btn.classList.add('text-slate-300');
+      });
+      const activeDNav = document.getElementById('dnav-' + tabId);
+      if (activeDNav) {
+        activeDNav.classList.remove('text-slate-300');
+        activeDNav.classList.add('bg-teal-600', 'text-white');
+      }
+
+      if (tabId === 'simulator') { updateInvestSim(); updateDebtSim(); }
+      if (tabId === 'portfolio') { updatePortfolioCalc(); }
+      if (tabId === 'cashflow') { renderCashflow(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function togglePhase(phaseId) {
-      const detail = document.getElementById(`detail-${phaseId}`);
-      const icon = document.getElementById(`icon-${phaseId}`);
-      const isHidden = detail.classList.contains('hidden');
-      detail.classList.toggle('hidden');
-      icon.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
-    }
-
-    // ---------------------------------------------------------
-    // 3. TAB 1: ROADMAP 20-YEAR NET WORTH CHART
-    // ---------------------------------------------------------
+    // ==================== 1. ROADMAP CHART ====================
     let roadmapChartInstance = null;
-
     function initRoadmapChart() {
       const ctx = document.getElementById('roadmapChart').getContext('2d');
-
-      // คำนวณ Net Worth รายปี ตั้งแต่ปีที่ 0 ถึงปีที่ 20 (รวม 240 เดือน)
-      const labels = [];
-      const stepUpSeries = [];
-      const flatSeries = [];
-
-      let debtA = 400000;
-      let portA = 0;
-      let monthlySaveA = 21500;
-
-      let debtB = 400000;
-      let portB = 0;
-      const monthlySaveB = 21500;
-
-      const debtRateM = 0.15 / 12;
-      const invRateM = 0.08 / 12;
-
-      labels.push('เริ่มต้น');
-      stepUpSeries.push(-400000);
-      flatSeries.push(-400000);
-
-      for (let m = 1; m <= 240; m++) {
-        // แผนหลัก Step-Up: เดือน 1-22 โปะหนี้ 21,500 บ. -> เดือน 23-36 สะสมทุน -> ปีที่ 4-20 Step-Up +5%/ปี
-        if (debtA > 0) {
-          const interest = debtA * debtRateM;
-          debtA = Math.max(0, debtA + interest - 21500);
-        } else if (m <= 36) {
-          portA = portA * (1 + 0.03 / 12) + 21500; // พักเงินระยะสั้นช่วงเดือน 23-36
-        } else {
-          if (m > 36 && (m - 37) % 12 === 0 && m > 37) {
-            monthlySaveA = monthlySaveA * 1.05; // ปรับเพิ่ม 5% ทุกปีตั้งแต่ปีที่ 5
-          }
-          portA = portA * (1 + invRateM) + monthlySaveA;
-        }
-
-        // แผนเทียบแบบออมคงที่ 21,500 บ. หลังหมดหนี้
-        if (debtB > 0) {
-          const interest = debtB * debtRateM;
-          debtB = Math.max(0, debtB + interest - 21500);
-        } else if (m <= 36) {
-          portB = portB * (1 + 0.03 / 12) + monthlySaveB;
-        } else {
-          portB = portB * (1 + invRateM) + monthlySaveB;
-        }
-
-        if (m % 12 === 0) {
-          const yr = m / 12;
-          labels.push(`ปี ${yr}`);
-          stepUpSeries.push(Math.round(portA - debtA));
-          flatSeries.push(Math.round(portB - debtB));
-        }
-      }
+      const labels = ['เริ่มต้น', 'ปี 1', 'ปี 2', 'ปี 3', 'ปี 5', 'ปี 7', 'ปี 10', 'ปี 13', 'ปี 16', 'ปี 20'];
+      const netWorthData = [-400000, -184000, 43000, 310000, 931900, 1721400, 3395000, 5780000, 9020000, 14190100];
 
       roadmapChartInstance = new Chart(ctx, {
         type: 'line',
         data: {
           labels,
-          datasets: [
-            {
-              label: 'แผนหลัก Step-Up (+5%/ปี)',
-              data: stepUpSeries,
-              borderColor: '#059669',
-              backgroundColor: 'rgba(16, 185, 129, 0.14)',
-              borderWidth: 3,
-              pointRadius: 2.5,
-              pointHoverRadius: 6,
-              fill: true,
-              tension: 0.3
+          datasets: [{
+            label: 'ความมั่งคั่งสุทธิ (บาท)',
+            data: netWorthData,
+            borderColor: '#0d9488',
+            backgroundColor: 'rgba(13, 148, 136, 0.14)',
+            borderWidth: 3,
+            fill: true,
+            tension: 0.35,
+            pointRadius: 4,
+            pointBackgroundColor: '#0f172a'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: (ctx) => 'มูลค่าสุทธิ: ' + fmtTHB(ctx.raw) } }
+          },
+          scales: {
+            y: {
+              ticks: {
+                font: { size: 10 },
+                callback: (val) => val === 0 ? '0' : (val / 1000000).toFixed(1) + 'M'
+              },
+              grid: { color: '#f1f5f9' }
             },
-            {
-              label: 'ออมคงที่ 21,500 บ./ด.',
-              data: flatSeries,
-              borderColor: '#94a3b8',
-              borderWidth: 2,
-              borderDash: [5, 5],
-              pointRadius: 0,
-              pointHoverRadius: 5,
-              fill: false,
-              tension: 0.3
-            }
+            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    // ==================== 2. SIMULATOR ====================
+    let investChartInstance = null;
+    let debtChartInstance = null;
+
+    function setSimMode(mode) {
+      const btnInv = document.getElementById('btn-mode-invest');
+      const btnDebt = document.getElementById('btn-mode-debt');
+      const boxInv = document.getElementById('sim-invest-box');
+      const boxDebt = document.getElementById('sim-debt-box');
+
+      if (mode === 'invest') {
+        btnInv.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-teal-600 text-white shadow-sm transition';
+        btnDebt.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-600 hover:bg-slate-100 transition';
+        boxInv.classList.remove('hidden');
+        boxDebt.classList.add('hidden');
+        updateInvestSim();
+      } else {
+        btnDebt.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-heading font-semibold bg-rose-600 text-white shadow-sm transition';
+        btnInv.className = 'py-2 px-3 rounded-lg text-xs sm:text-sm font-heading font-semibold text-slate-600 hover:bg-slate-100 transition';
+        boxDebt.classList.remove('hidden');
+        boxInv.classList.add('hidden');
+        updateDebtSim();
+      }
+    }
+
+    function resetToDefaultSim() {
+      document.getElementById('inp-initial').value = 310000;
+      document.getElementById('inp-monthly').value = 21500;
+      document.getElementById('sync-banner').classList.add('hidden');
+      updateInvestSim();
+      showToast('รีเซ็ตกลับสู่ค่ามาตรฐานแผนเดิมแล้ว');
+    }
+
+    function updateInvestSim() {
+      const initial = parseFloat(document.getElementById('inp-initial').value);
+      const monthly = parseFloat(document.getElementById('inp-monthly').value);
+      const stepup = parseFloat(document.getElementById('inp-stepup').value) / 100;
+      const rate = parseFloat(document.getElementById('inp-rate').value) / 100;
+      const years = parseInt(document.getElementById('inp-years').value);
+      const inf = parseFloat(document.getElementById('inp-inf').value) / 100;
+
+      document.getElementById('lbl-initial').textContent = fmtNum(initial) + ' บาท';
+      document.getElementById('lbl-monthly').textContent = fmtNum(monthly) + ' บาท';
+      document.getElementById('lbl-stepup').textContent = (stepup * 100).toFixed(0) + '% / ปี';
+      document.getElementById('lbl-rate').textContent = (rate * 100).toFixed(1) + '%';
+      document.getElementById('lbl-years').textContent = years + ' ปี';
+      document.getElementById('lbl-inf').textContent = (inf * 100).toFixed(1) + '%';
+
+      const labels = [], nominalArr = [], realArr = [], principalArr = [];
+      let bal = initial, prin = initial, curMonthly = monthly;
+      const rMonth = rate / 12;
+
+      for (let y = 0; y <= years; y++) {
+        labels.push('ปี ' + y);
+        nominalArr.push(bal);
+        realArr.push(bal / Math.pow(1 + inf, y));
+        principalArr.push(prin);
+
+        if (y < years) {
+          for (let m = 0; m < 12; m++) {
+            bal = bal * (1 + rMonth) + curMonthly;
+            prin += curMonthly;
+          }
+          curMonthly = curMonthly * (1 + stepup);
+        }
+      }
+
+      const finalNom = nominalArr[years];
+      const finalReal = realArr[years];
+      const finalPrin = principalArr[years];
+
+      document.getElementById('res-nominal').textContent = fmtTHB(finalNom);
+      document.getElementById('res-principal-sub').textContent = 'เงินต้น: ' + fmtTHB(finalPrin);
+      document.getElementById('res-real').textContent = fmtTHB(finalReal);
+      document.getElementById('res-inf-loss').textContent = 'เงินเฟ้อลดทอน: -' + fmtTHB(finalNom - finalReal);
+      document.getElementById('res-swr4').innerHTML = fmtTHB((finalNom * 0.04) / 12) + ' <span class="text-[10px] font-normal text-slate-400">(กฎ 4%)</span>';
+      document.getElementById('res-div5').textContent = 'ปันผล 5%: ' + fmtTHB((finalNom * 0.05) / 12) + '/ด.';
+
+      const ctx = document.getElementById('investChart').getContext('2d');
+      if (investChartInstance) investChartInstance.destroy();
+      investChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'มูลค่าพอร์ตรวม', data: nominalArr, borderColor: '#0d9488', backgroundColor: 'rgba(13, 148, 136, 0.14)', borderWidth: 2.5, fill: true, tension: 0.3, pointRadius: 2 },
+            { label: 'อำนาจซื้อจริง (หักเงินเฟ้อ)', data: realArr, borderColor: '#4f46e5', borderWidth: 2, borderDash: [5, 4], fill: false, tension: 0.3, pointRadius: 2 },
+            { label: 'เงินต้นสะสม', data: principalArr, borderColor: '#94a3b8', borderWidth: 1.5, fill: false, tension: 0.1, pointRadius: 0 }
           ]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          interaction: { mode: 'index', intersect: false },
           plugins: {
-            legend: { display: false },
-            tooltip: {
-              backgroundColor: '#0f172a',
-              titleFont: { family: 'Prompt', size: 13 },
-              bodyFont: { family: 'Sarabun', size: 13 },
-              padding: 10,
-              cornerRadius: 10,
-              callbacks: {
-                label: (ctx) => `${ctx.dataset.label}: ${fmtTHB(ctx.parsed.y)}`
-              }
-            }
+            legend: { labels: { font: { size: 10 }, boxWidth: 12 } },
+            tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + fmtTHB(c.raw) } }
           },
           scales: {
-            x: {
-              grid: { display: false },
-              ticks: { font: { family: 'Sarabun', size: 11 }, maxRotation: 0, autoSkip: true, maxTicksLimit: 8 }
-            },
-            y: {
-              grid: { color: '#f1f5f9' },
-              ticks: {
-                font: { family: 'Sarabun', size: 11 },
-                callback: (val) => fmtCompact(val)
-              }
-            }
+            y: { ticks: { font: { size: 10 }, callback: (v) => (v / 1000000).toFixed(1) + 'M' }, grid: { color: '#f1f5f9' } },
+            x: { ticks: { font: { size: 10 } }, grid: { display: false } }
           }
         }
       });
     }
 
-    // ---------------------------------------------------------
-    // 4. TAB 2: SIMULATOR (MODE A & MODE B)
-    // ---------------------------------------------------------
-    let simCompoundChartInstance = null;
-    let simDebtChartInstance = null;
+    function updateDebtSim() {
+      const bal0 = parseFloat(document.getElementById('inp-d-bal').value);
+      const rate = parseFloat(document.getElementById('inp-d-rate').value) / 100;
+      const basePay = parseFloat(document.getElementById('inp-d-base').value);
+      const extraPay = parseFloat(document.getElementById('inp-d-extra').value);
 
-    function switchSimMode(mode) {
-      const btnA = document.getElementById('btn-sim-compound');
-      const btnB = document.getElementById('btn-sim-debt');
-      const panelA = document.getElementById('sim-panel-compound');
-      const panelB = document.getElementById('sim-panel-debt');
+      document.getElementById('lbl-d-bal').textContent = fmtNum(bal0) + ' บาท';
+      document.getElementById('lbl-d-rate').textContent = (rate * 100).toFixed(1) + '%';
+      document.getElementById('lbl-d-base').textContent = fmtNum(basePay) + ' บาท';
+      document.getElementById('lbl-d-extra').textContent = fmtNum(extraPay) + ' บาท';
 
-      if (mode === 'compound') {
-        btnA.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
-        btnA.classList.remove('text-slate-600');
-        btnB.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
-        btnB.classList.add('text-slate-600');
-        panelA.classList.remove('hidden');
-        panelB.classList.add('hidden');
-        if (simCompoundChartInstance) simCompoundChartInstance.resize();
-      } else {
-        btnB.classList.add('bg-white', 'text-emerald-700', 'shadow-sm');
-        btnB.classList.remove('text-slate-600');
-        btnA.classList.remove('bg-white', 'text-emerald-700', 'shadow-sm');
-        btnA.classList.add('text-slate-600');
-        panelB.classList.remove('hidden');
-        panelA.classList.add('hidden');
-        if (simDebtChartInstance) simDebtChartInstance.resize();
-      }
-    }
-
-    function updateSimA() {
-      const init = parseFloat(document.getElementById('inp-simA-init').value);
-      const monthly = parseFloat(document.getElementById('inp-simA-monthly').value);
-      const stepUp = parseFloat(document.getElementById('inp-simA-stepup').value);
-      const rate = parseFloat(document.getElementById('inp-simA-rate').value);
-      const inf = parseFloat(document.getElementById('inp-simA-inf').value);
-      const years = parseInt(document.getElementById('inp-simA-years').value);
-
-      // อัปเดตตัวเลขกำกับสไลเดอร์
-      document.getElementById('val-simA-init').textContent = `${init.toLocaleString('th-TH')} บาท`;
-      document.getElementById('val-simA-monthly').textContent = `${monthly.toLocaleString('th-TH')} บาท`;
-      document.getElementById('val-simA-stepup').textContent = `${stepUp}% ต่อปี`;
-      document.getElementById('val-simA-rate').textContent = `${rate.toFixed(1)}% ต่อปี`;
-      document.getElementById('val-simA-inf').textContent = `${inf.toFixed(1)}% ต่อปี`;
-      document.getElementById('val-simA-years').textContent = `${years} ปี`;
-
-      const labels = ['ปี 0'];
-      const nominalData = [init];
-      const realData = [init];
-      const principalData = [init];
-
-      let balance = init;
-      let principal = init;
-      let currentMonthly = monthly;
-      const rMonthly = rate / 100 / 12;
-
-      for (let y = 1; y <= years; y++) {
-        for (let m = 1; m <= 12; m++) {
-          balance = balance * (1 + rMonthly) + currentMonthly;
-          principal += currentMonthly;
+      const rMonth = rate / 12;
+      function calcSchedule(pay) {
+        let b = bal0, m = 0, totInt = 0, arr = [bal0];
+        if (pay <= b * rMonth) return { months: 999, totInt: 0, arr: [bal0] };
+        while (b > 0 && m < 360) {
+          m++;
+          const interest = b * rMonth;
+          totInt += interest;
+          b = Math.max(0, b + interest - pay);
+          arr.push(b);
         }
-        const discountFactor = Math.pow(1 + inf / 100, y);
-        const realVal = balance / discountFactor;
-
-        labels.push(`ปี ${y}`);
-        nominalData.push(Math.round(balance));
-        realData.push(Math.round(realVal));
-        principalData.push(Math.round(principal));
-
-        currentMonthly = currentMonthly * (1 + stepUp / 100);
+        return { months: m, totInt, arr };
       }
 
-      const finalNominal = nominalData[nominalData.length - 1];
-      const finalReal = realData[realData.length - 1];
-      const finalPrincipal = principalData[principalData.length - 1];
-      const finalDiscount = Math.pow(1 + inf / 100, years);
+      const norm = calcSchedule(basePay);
+      const accel = calcSchedule(basePay + extraPay);
 
-      const rule4Monthly = (finalNominal * 0.04) / 12;
-      const rule4RealMonthly = rule4Monthly / finalDiscount;
-      const div5Monthly = (finalNominal * 0.05) / 12;
-      const div5RealMonthly = div5Monthly / finalDiscount;
+      document.getElementById('res-debt-months').textContent = accel.months >= 360 ? 'เกิน 30 ปี' : accel.months + ' เดือน';
+      document.getElementById('res-debt-saved-m').textContent = norm.months < 360 ? 'เร็วขึ้น ' + Math.max(0, norm.months - accel.months) + ' เดือน' : 'ลดภาระดอกเบี้ย';
+      document.getElementById('res-debt-saved-int').textContent = norm.months < 360 ? fmtTHB(Math.max(0, norm.totInt - accel.totInt)) : '฿0';
+      document.getElementById('res-debt-tot-int').textContent = fmtTHB(accel.totInt);
 
-      document.getElementById('simA-nominal').textContent = fmtTHB(finalNominal);
-      document.getElementById('simA-principal-sub').textContent = `เงินต้น: ${fmtTHB(finalPrincipal)}`;
-      document.getElementById('simA-real').textContent = fmtTHB(finalReal);
-      document.getElementById('simA-inf-loss').textContent = `เงินเฟ้อลดทอน: -${fmtTHB(finalNominal - finalReal)}`;
-      document.getElementById('simA-rule4').textContent = fmtTHB(rule4Monthly);
-      document.getElementById('simA-rule4-real').textContent = `ค่าเงินวันนี้: ${fmtTHB(rule4RealMonthly)}`;
-      document.getElementById('simA-div5').textContent = fmtTHB(div5Monthly);
-      document.getElementById('simA-div5-real').textContent = `ค่าเงินวันนี้: ${fmtTHB(div5RealMonthly)}`;
+      const maxLen = Math.min(60, Math.max(norm.arr.length, accel.arr.length));
+      const labels = Array.from({ length: maxLen }, (_, i) => 'ด.' + i);
 
-      if (!simCompoundChartInstance) {
-        const ctx = document.getElementById('simCompoundChart').getContext('2d');
-        simCompoundChartInstance = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels,
-            datasets: [
-              {
-                label: 'มูลค่าหน้าบัญชี (Nominal)',
-                data: nominalData,
-                borderColor: '#059669',
-                backgroundColor: 'rgba(16, 185, 129, 0.12)',
-                borderWidth: 2.5,
-                fill: true,
-                tension: 0.3,
-                pointRadius: 2
-              },
-              {
-                label: 'อำนาจซื้อจริง (หลังหักเงินเฟ้อ)',
-                data: realData,
-                borderColor: '#2563eb',
-                backgroundColor: 'rgba(37, 99, 235, 0.08)',
-                borderWidth: 2.5,
-                fill: true,
-                tension: 0.3,
-                pointRadius: 2
-              },
-              {
-                label: 'เงินต้นสะสม',
-                data: principalData,
-                borderColor: '#94a3b8',
-                borderDash: [4, 4],
-                borderWidth: 2,
-                fill: false,
-                tension: 0.2,
-                pointRadius: 0
-              }
-            ]
+      const ctx = document.getElementById('debtChart').getContext('2d');
+      if (debtChartInstance) debtChartInstance.destroy();
+      debtChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            { label: 'จ่ายโปะรวม (' + fmtNum(basePay + extraPay) + ' บ.)', data: accel.arr.slice(0, maxLen), borderColor: '#0d9488', backgroundColor: 'rgba(13, 148, 136, 0.14)', borderWidth: 2.5, fill: true, pointRadius: 0 },
+            { label: 'จ่ายปกติ (' + fmtNum(basePay) + ' บ.)', data: norm.arr.slice(0, maxLen), borderColor: '#f43f5e', borderWidth: 2, borderDash: [4, 4], fill: false, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { font: { size: 10 }, boxWidth: 12 } },
+            tooltip: { callbacks: { label: (c) => c.dataset.label + ': ' + fmtTHB(c.raw) } }
           },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { font: { family: 'Sarabun', size: 11 }, boxWidth: 12, usePointStyle: true }
-              },
-              tooltip: {
-                backgroundColor: '#0f172a',
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtTHB(ctx.parsed.y)}`
-                }
-              }
-            },
-            scales: {
-              x: { grid: { display: false }, ticks: { font: { family: 'Sarabun', size: 11 }, maxTicksLimit: 8 } },
-              y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Sarabun', size: 11 }, callback: (v) => fmtCompact(v) } }
-            }
-          }
-        });
-      } else {
-        simCompoundChartInstance.data.labels = labels;
-        simCompoundChartInstance.data.datasets[0].data = nominalData;
-        simCompoundChartInstance.data.datasets[1].data = realData;
-        simCompoundChartInstance.data.datasets[2].data = principalData;
-        simCompoundChartInstance.update('none');
-      }
-    }
-
-    function resetSimA() {
-      document.getElementById('inp-simA-init').value = 310000;
-      document.getElementById('inp-simA-monthly').value = 21500;
-      document.getElementById('inp-simA-stepup').value = 5;
-      document.getElementById('inp-simA-rate').value = 8;
-      document.getElementById('inp-simA-inf').value = 3;
-      document.getElementById('inp-simA-years').value = 17;
-      updateSimA();
-      showToast('รีเซ็ตค่าจำลองดอกเบี้ยทบต้นแล้ว');
-    }
-
-    function updateSimB() {
-      const debt = parseFloat(document.getElementById('inp-simB-debt').value);
-      const basePay = parseFloat(document.getElementById('inp-simB-base').value);
-      const extraPay = parseFloat(document.getElementById('inp-simB-extra').value);
-      const rate = parseFloat(document.getElementById('inp-simB-rate').value);
-
-      document.getElementById('val-simB-debt').textContent = `${debt.toLocaleString('th-TH')} บาท`;
-      document.getElementById('val-simB-base').textContent = `${basePay.toLocaleString('th-TH')} บาท`;
-      document.getElementById('val-simB-extra').textContent = `${extraPay.toLocaleString('th-TH')} บาท`;
-      document.getElementById('val-simB-rate').textContent = `${rate.toFixed(1)}% ต่อปี`;
-
-      const rM = rate / 100 / 12;
-
-      // จำลองจ่ายปกติ vs โปะเพิ่ม (สูงสุด 120 เดือน)
-      let balNorm = debt;
-      let intNorm = 0;
-      let mNorm = 0;
-      const normSeries = [debt];
-
-      let balAccel = debt;
-      let intAccel = 0;
-      let mAccel = 0;
-      const accelSeries = [debt];
-
-      const maxMonths = 120;
-      for (let m = 1; m <= maxMonths; m++) {
-        if (balNorm > 0) {
-          const interest = balNorm * rM;
-          if (basePay <= interest) {
-            // ค่างวดน้อยกว่าดอกเบี้ย
-            balNorm = balNorm + interest - basePay;
-            intNorm += interest;
-            mNorm = maxMonths;
-          } else {
-            const pay = Math.min(balNorm + interest, basePay);
-            balNorm = Math.max(0, balNorm + interest - pay);
-            intNorm += interest;
-            mNorm = m;
+          scales: {
+            y: { ticks: { font: { size: 10 }, callback: (v) => (v / 1000).toFixed(0) + 'k' }, grid: { color: '#f1f5f9' } },
+            x: { ticks: { font: { size: 10 }, maxTicksLimit: 8 }, grid: { display: false } }
           }
         }
-        normSeries.push(Math.round(balNorm));
-
-        if (balAccel > 0) {
-          const interest = balAccel * rM;
-          const totalPay = basePay + extraPay;
-          if (totalPay <= interest) {
-            balAccel = balAccel + interest - totalPay;
-            intAccel += interest;
-            mAccel = maxMonths;
-          } else {
-            const pay = Math.min(balAccel + interest, totalPay);
-            balAccel = Math.max(0, balAccel + interest - pay);
-            intAccel += interest;
-            mAccel = m;
-          }
-        }
-        accelSeries.push(Math.round(balAccel));
-
-        if (balNorm === 0 && balAccel === 0) break;
-      }
-
-      const displayLen = Math.max(mNorm, mAccel) + 1;
-      const labels = Array.from({ length: displayLen }, (_, i) => `ด.${i}`);
-      const trimmedNorm = normSeries.slice(0, displayLen);
-      const trimmedAccel = accelSeries.slice(0, displayLen);
-
-      const monthsSaved = Math.max(0, mNorm - mAccel);
-      const interestSaved = Math.max(0, intNorm - intAccel);
-
-      document.getElementById('simB-months-saved').textContent = `${monthsSaved} เดือน`;
-      document.getElementById('simB-months-compare').textContent = `จาก ${mNorm} ด. เหลือ ${mAccel} ด.`;
-      document.getElementById('simB-interest-saved').textContent = fmtTHB(interestSaved);
-      document.getElementById('simB-interest-compare').textContent = `ดอกเบี้ยรวม: ${fmtTHB(intAccel)}`;
-      document.getElementById('simB-freed-cash').textContent = `${fmtTHB(basePay + extraPay)} / ด.`;
-
-      if (!simDebtChartInstance) {
-        const ctx = document.getElementById('simDebtChart').getContext('2d');
-        simDebtChartInstance = new Chart(ctx, {
-          type: 'line',
-          data: {
-            labels,
-            datasets: [
-              {
-                label: 'ยอดหนี้คงเหลือ (จ่ายปกติ)',
-                data: trimmedNorm,
-                borderColor: '#94a3b8',
-                borderDash: [5, 5],
-                borderWidth: 2,
-                fill: false,
-                tension: 0.2,
-                pointRadius: 0
-              },
-              {
-                label: 'ยอดหนี้คงเหลือ (โปะเพิ่ม)',
-                data: trimmedAccel,
-                borderColor: '#059669',
-                backgroundColor: 'rgba(16, 185, 129, 0.14)',
-                borderWidth: 3,
-                fill: true,
-                tension: 0.2,
-                pointRadius: 1.5
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: {
-                position: 'bottom',
-                labels: { font: { family: 'Sarabun', size: 11 }, boxWidth: 12, usePointStyle: true }
-              },
-              tooltip: {
-                backgroundColor: '#0f172a',
-                callbacks: {
-                  label: (ctx) => `${ctx.dataset.label}: ${fmtTHB(ctx.parsed.y)}`
-                }
-              }
-            },
-            scales: {
-              x: { grid: { display: false }, ticks: { font: { family: 'Sarabun', size: 11 }, maxTicksLimit: 8 } },
-              y: { grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Sarabun', size: 11 }, callback: (v) => fmtCompact(v) } }
-            }
-          }
-        });
-      } else {
-        simDebtChartInstance.data.labels = labels;
-        simDebtChartInstance.data.datasets[0].data = trimmedNorm;
-        simDebtChartInstance.data.datasets[1].data = trimmedAccel;
-        simDebtChartInstance.update('none');
-      }
+      });
     }
 
-    function resetSimB() {
-      document.getElementById('inp-simB-debt').value = 400000;
-      document.getElementById('inp-simB-base').value = 17000;
-      document.getElementById('inp-simB-extra').value = 4500;
-      document.getElementById('inp-simB-rate').value = 15;
-      updateSimB();
-      showToast('รีเซ็ตข้อมูลแผนปลดหนี้แล้ว');
-    }
-
-    // ---------------------------------------------------------
-    // 5. TAB 3: PORTFOLIO 70/20/10 DOUGHNUT & CALCULATOR
-    // ---------------------------------------------------------
+    // ==================== 3. PORTFOLIO 70/20/10 ====================
     let portfolioChartInstance = null;
+    function updatePortfolioCalc() {
+      const lump = parseFloat(document.getElementById('port-lump').value) || 0;
+      const dca = parseFloat(document.getElementById('port-dca').value) || 0;
 
-    function updatePortfolio() {
-      const lump = Math.max(0, parseFloat(document.getElementById('port-lumpsum').value) || 0);
-      const monthly = Math.max(0, parseFloat(document.getElementById('port-monthly').value) || 0);
+      document.getElementById('p-eq-dca').textContent = fmtNum(dca * 0.70) + ' บ./ด.';
+      document.getElementById('p-eq-lump').textContent = 'ก้อน: ' + fmtNum(lump * 0.70) + ' บ.';
+      document.getElementById('p-bd-dca').textContent = fmtNum(dca * 0.20) + ' บ./ด.';
+      document.getElementById('p-bd-lump').textContent = 'ก้อน: ' + fmtNum(lump * 0.20) + ' บ.';
+      document.getElementById('p-alt-dca').textContent = fmtNum(dca * 0.10) + ' บ./ด.';
+      document.getElementById('p-alt-lump').textContent = 'ก้อน: ' + fmtNum(lump * 0.10) + ' บ.';
 
-      // คำนวณแยกตามสัดส่วน
-      document.getElementById('port-eq-lump').textContent = fmtTHB(lump * 0.70);
-      document.getElementById('port-eq-month').textContent = `${fmtTHB(monthly * 0.70)} / ด.`;
-      document.getElementById('port-us-lump').textContent = fmtTHB(lump * 0.55);
-      document.getElementById('port-us-month').textContent = fmtTHB(monthly * 0.55);
-      document.getElementById('port-asia-lump').textContent = fmtTHB(lump * 0.15);
-      document.getElementById('port-asia-month').textContent = fmtTHB(monthly * 0.15);
-
-      document.getElementById('port-bond-lump').textContent = fmtTHB(lump * 0.20);
-      document.getElementById('port-bond-month').textContent = `${fmtTHB(monthly * 0.20)} / ด.`;
-
-      document.getElementById('port-alt-lump').textContent = fmtTHB(lump * 0.10);
-      document.getElementById('port-alt-month').textContent = `${fmtTHB(monthly * 0.10)} / ด.`;
-      document.getElementById('port-gold-month').textContent = `${fmtTHB(monthly * 0.05)}/ด.`;
-      document.getElementById('port-reit-month').textContent = `${fmtTHB(monthly * 0.05)}/ด.`;
-
-      if (!portfolioChartInstance) {
-        const ctx = document.getElementById('portfolioDoughnut').getContext('2d');
-        portfolioChartInstance = new Chart(ctx, {
-          type: 'doughnut',
-          data: {
-            labels: ['หุ้นสหรัฐฯ/โลก (55%)', 'หุ้นเอเชีย/Tech (15%)', 'ตราสารหนี้ (20%)', 'ทองคำ (5%)', 'อสังหาฯ/REITs (5%)'],
-            datasets: [{
-              data: [55, 15, 20, 5, 5],
-              backgroundColor: ['#059669', '#34d399', '#3b82f6', '#f59e0b', '#fbbf24'],
-              borderWidth: 2,
-              borderColor: '#ffffff',
-              hoverOffset: 6
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '66%',
-            plugins: {
-              legend: { display: false },
-              tooltip: {
-                backgroundColor: '#0f172a',
-                callbacks: {
-                  label: (ctx) => `${ctx.label}: ${fmtTHB((lump * ctx.parsed) / 100)} (DCA ${fmtTHB((monthly * ctx.parsed) / 100)}/ด.)`
-                }
-              }
-            }
+      const ctx = document.getElementById('portfolioChart').getContext('2d');
+      if (portfolioChartInstance) portfolioChartInstance.destroy();
+      portfolioChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['หุ้นต่างประเทศ (70%)', 'ตราสารหนี้ (20%)', 'ทองคำ / REITs (10%)'],
+          datasets: [{
+            data: [70, 20, 10],
+            backgroundColor: ['#0d9488', '#4f46e5', '#f59e0b'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { position: 'right', labels: { font: { size: 11 }, boxWidth: 12 } }
           }
-        });
-      }
+        }
+      });
     }
 
-    // ---------------------------------------------------------
-    // 6. TAB 4: CHECKLIST WITH LOCALSTORAGE & BACKUP
-    // ---------------------------------------------------------
-    const CHECKLIST_STORAGE_KEY = 'wealth_planner_20yr_checklist_v1';
-
-    const checklistData = [
-      {
-        category: 'เช็กลิสต์รายเดือน: เฟส 1–2 (เดือนที่ 1–36 ล้างหนี้ & สะสมทุน)',
-        badgeColor: 'bg-amber-100 text-amber-800',
-        items: [
-          {
-            id: 'm1_pay_yourself',
-            label: 'โอนเงินออม 4,500 บาท ทันทีที่เงินเดือนออก',
-            sub: 'เดือนที่ 1–7: โอนเข้าบัญชีออมทรัพย์ดอกเบี้ยสูง จนครบเงินสำรองฉุกเฉิน ~30,000 บาท'
-          },
-          {
-            id: 'm2_debt_snowball',
-            label: 'จ่ายค่างวดปกติ 17,000 บ. + โปะต้น 4,500 บ. (รวม 21,500 บ.)',
-            sub: 'เดือนที่ 8–22: จ่ายตรงวันตัดรอบบัญชี เพื่อให้เงิน 4,500 บ. ตัดเงินต้นเต็มจำนวน'
-          },
-          {
-            id: 'm3_budget_cap',
-            label: 'คุมงบกินอยู่ไม่เกิน 8,000 บ. และแยกงบเที่ยว 500 บ./เดือน',
-            sub: 'รักษาวินัยค่าใช้จ่ายคงที่ตลอด 36 เดือนแรก โดยไม่สร้างหนี้ใหม่เพิ่ม'
-          },
-          {
-            id: 'm4_post_debt_save',
-            label: 'โอนเงิน 21,500 บาท/เดือน เข้าบัญชีพักเงินหรือตราสารหนี้ระยะสั้น',
-            sub: 'เดือนที่ 23–36 (หลังหมดหนี้): สะสมเงินก้อนตั้งต้นให้ครบ ~310,000 บาท'
-          }
-        ]
-      },
-      {
-        category: 'เช็กลิสต์รายเดือน: เฟส 3–4 (ปีที่ 4–20 สร้างพอร์ต 70/20/10)',
-        badgeColor: 'bg-emerald-100 text-emerald-800',
-        items: [
-          {
-            id: 'm5_auto_dca',
-            label: 'ตั้งคำสั่ง Auto-DCA ตามสัดส่วนพอร์ต 70 / 20 / 10 ทุกต้นเดือน',
-            sub: 'เริ่มปีที่ 4 ที่ 21,500 บ./เดือน (หุ้นต่างประเทศ 70%, ตราสารหนี้ 20%, ทองคำ/REITs 10%)'
-          },
-          {
-            id: 'm6_reinvest',
-            label: 'นำเงินปันผลและดอกเบี้ยที่ได้รับกลับไปลงทุนซ้ำ (Reinvest)',
-            sub: 'ช่วงปีที่ 4–17: ไม่ถอนกำไรออกมาใช้ เพื่อรักษาพลังดอกเบี้ยทบต้นต่อเนื่อง'
-          }
-        ]
-      },
-      {
-        category: 'เช็กลิสต์รายปี: ทบทวน ปรับสมดุล และลดหย่อนภาษี',
-        badgeColor: 'bg-blue-100 text-blue-800',
-        items: [
-          {
-            id: 'y1_step_up',
-            label: 'เดือนมกราคม: ปรับเพิ่มยอด Auto-DCA ขึ้น 5% ตามฐานรายได้',
-            sub: 'ขยับยอดออมรายเดือนขึ้นทุกปี (เช่น 21,500 -> 22,575 บ.) เพื่อชนะเงินเฟ้อ'
-          },
-          {
-            id: 'y2_refinance_check',
-            label: 'ช่วงเป็นหนี้ (ปีที่ 1–2): เช็กโปรโมชันรีไฟแนนซ์หรือรวมหนี้ดอกเบี้ยต่ำ',
-            sub: 'หากลดดอกเบี้ยจาก 15% เหลือ 7%–9% ได้ จะประหยัดดอกเบี้ยเพิ่มอีกหลักหมื่นบาท'
-          },
-          {
-            id: 'y3_tax_planning',
-            label: 'ไตรมาส 4: วางแผนซื้อกองทุนลดหย่อนภาษี (RMF / Thai ESG)',
-            sub: 'ใช้สิทธิลดหย่อนตามฐานภาษี และนำเงินคืนภาษีมาสมทบเป็นเงินต้นในพอร์ต'
-          },
-          {
-            id: 'y4_rebalance',
-            label: 'เดือนธันวาคม: ปรับสมดุลพอร์ต (Rebalancing) กลับสู่ 70 / 20 / 10',
-            sub: 'ขายทำกำไรสินทรัพย์ที่สัดส่วนเกินเป้า มาซื้อสินทรัพย์ที่สัดส่วนต่ำกว่าเป้า'
-          },
-          {
-            id: 'y5_glide_path',
-            label: 'ปีที่ 18–20: ทยอยลดความเสี่ยงพอร์ต (Glide Path) สู่โหมดเกษียณ',
-            sub: 'ลดสัดส่วนหุ้นเติบโตเหลือ 30%–40% เพิ่มตราสารหนี้และกองทุนปันผลเป็น 60%–70%'
-          }
-        ]
-      }
+    // ==================== 4. CHECKLIST ====================
+    const defaultChecklist = [
+      { id: 'm1', cat: 'รายเดือน: เฟส 1–2 (เดือนที่ 1–36 ล้างหนี้ & สะสมทุน)', title: 'โอนเงินออม 4,500 บาท ทันทีที่เงินเดือนออก', sub: 'เดือนที่ 1–7: เก็บเข้าบัญชีดอกเบี้ยสูง จนครบเงินสำรองฉุกเฉิน 30,000 บ.', checked: false },
+      { id: 'm2', cat: 'รายเดือน: เฟส 1–2 (เดือนที่ 1–36 ล้างหนี้ & สะสมทุน)', title: 'จ่ายค่างวดปกติ 17,000 บ. + โปะต้น 4,500 บ. (รวม 21,500 บ.)', sub: 'เดือนที่ 8–22: จ่ายตรงวันตัดรอบบัญชี เพื่อให้ตัดเงินต้นเต็มจำนวน', checked: false },
+      { id: 'm3', cat: 'รายเดือน: เฟส 1–2 (เดือนที่ 1–36 ล้างหนี้ & สะสมทุน)', title: 'คุมงบกินอยู่ไม่เกิน 8,000 บ. และแยกงบเที่ยว 500 บ./เดือน', sub: 'รักษาวินัยค่าใช้จ่ายคงที่ตลอด 36 เดือนแรก โดยไม่สร้างหนี้เพิ่ม', checked: false },
+      { id: 'm4', cat: 'รายเดือน: เฟส 1–2 (เดือนที่ 1–36 ล้างหนี้ & สะสมทุน)', title: 'โอนเงิน 21,500 บาท/เดือน เข้าตราสารหนี้ระยะสั้น', sub: 'เดือนที่ 23–36 (หลังหมดหนี้): สะสมเงินก้อนตั้งต้นให้ครบ ~310,000 บาท', checked: false },
+      { id: 'm5', cat: 'รายเดือน: เฟส 3–4 (ปีที่ 4–20 สร้างพอร์ต 70/20/10)', title: 'ตั้งคำสั่ง Auto-DCA ตามสัดส่วน 70 / 20 / 10 ทุกต้นเดือน', sub: 'เริ่มปีที่ 4 ที่ 21,500 บ./เดือน (หุ้นต่างประเทศ 70%, ตราสารหนี้ 20%, ทองคำ/REITs 10%)', checked: false },
+      { id: 'm6', cat: 'รายเดือน: เฟส 3–4 (ปีที่ 4–20 สร้างพอร์ต 70/20/10)', title: 'นำเงินปันผลและดอกเบี้ยกลับไปลงทุนซ้ำ (Reinvest)', sub: 'ช่วงปีที่ 4–17: ไม่ถอนกำไรออกมาใช้ เพื่อรักษาพลังดอกเบี้ยทบต้น', checked: false },
+      { id: 'y1', cat: 'รายปี: ทบทวน ปรับสมดุล และลดหย่อนภาษี', title: 'เดือนมกราคม: ปรับเพิ่มยอด Auto-DCA ขึ้น 5% ตามฐานรายได้', sub: 'ขยับยอดออมขึ้นทุกปี (เช่น 21,500 -> 22,575 บ.) เพื่อชนะเงินเฟ้อ', checked: false },
+      { id: 'y2', cat: 'รายปี: ทบทวน ปรับสมดุล และลดหย่อนภาษี', title: 'ช่วงเป็นหนี้ (ปีที่ 1–2): เช็กโปรโมชันรีไฟแนนซ์ดอกเบี้ยต่ำ', sub: 'หากลดดอกเบี้ยจาก 15% เหลือ 7%–9% ได้ จะประหยัดดอกเพิ่มอีกหลักหมื่น', checked: false },
+      { id: 'y3', cat: 'รายปี: ทบทวน ปรับสมดุล และลดหย่อนภาษี', title: 'ไตรมาส 4: ซื้อกองทุนลดหย่อนภาษี (RMF / Thai ESG)', sub: 'นำเงินคืนภาษีมาสมทบเป็นเงินต้นเพิ่มในพอร์ต', checked: false },
+      { id: 'y4', cat: 'รายปี: ทบทวน ปรับสมดุล และลดหย่อนภาษี', title: 'เดือนธันวาคม: ปรับสมดุลพอร์ต (Rebalancing) กลับสู่ 70 / 20 / 10', sub: 'ขายทำกำไรสินทรัพย์ที่สัดส่วนเกิน มาซื้อสินทรัพย์ที่สัดส่วนต่ำกว่าเป้า', checked: false },
+      { id: 'y5', cat: 'รายปี: ทบทวน ปรับสมดุล และลดหย่อนภาษี', title: 'ปีที่ 18–20: ทยอยลดความเสี่ยง (Glide Path) สู่โหมดเกษียณ', sub: 'ปรับสัดส่วนเป็นพอร์ตปันผลและตราสารหนี้ 60%–70% เพื่อรับกระแสเงินสด', checked: false }
     ];
 
-    let checkedState = {};
-
-    function loadChecklistState() {
-      try {
-        const saved = localStorage.getItem(CHECKLIST_STORAGE_KEY);
-        if (saved) checkedState = JSON.parse(saved);
-      } catch (e) {
-        checkedState = {};
-      }
-    }
-
-    function saveChecklistState() {
-      try {
-        localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(checkedState));
-      } catch (e) {
-        console.warn('localStorage unavailable');
-      }
-    }
-
-    function toggleCheckItem(id) {
-      checkedState[id] = !checkedState[id];
-      saveChecklistState();
-      renderChecklist();
-    }
+    let checklistState = JSON.parse(localStorage.getItem('wealth_checklist_v1')) || defaultChecklist;
 
     function renderChecklist() {
       const container = document.getElementById('checklist-container');
       container.innerHTML = '';
+      const categories = [...new Set(checklistState.map(i => i.cat))];
 
-      let totalItems = 0;
-      let completedItems = 0;
-
-      checklistData.forEach(group => {
+      categories.forEach(cat => {
+        const items = checklistState.filter(i => i.cat === cat);
         const card = document.createElement('div');
         card.className = 'bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5';
+        card.innerHTML = `<h3 class="text-xs font-bold uppercase tracking-wide text-teal-700 pb-1.5 border-b border-slate-100">${cat}</h3>`;
 
-        const header = document.createElement('div');
-        header.className = 'flex items-center justify-between pb-2 border-b border-slate-100';
-        header.innerHTML = `<span class="text-xs font-heading font-bold px-2.5 py-1 rounded-lg ${group.badgeColor}">${group.category}</span>`;
-        card.appendChild(header);
-
-        group.items.forEach(item => {
-          totalItems++;
-          const isChecked = !!checkedState[item.id];
-          if (isChecked) completedItems++;
-
-          const row = document.createElement('div');
-          row.onclick = () => toggleCheckItem(item.id);
-          row.className = `flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer select-none ${
-            isChecked
-              ? 'bg-emerald-50/60 border-emerald-200/80'
-              : 'bg-slate-50/70 hover:bg-slate-100/70 border-slate-200/60'
-          }`;
-
+        items.forEach(item => {
+          const row = document.createElement('label');
+          row.className = 'flex items-start gap-3 p-2 rounded-xl hover:bg-slate-50 cursor-pointer transition select-none';
           row.innerHTML = `
-            <div class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition ${
-              isChecked ? 'bg-emerald-600 text-white' : 'bg-white border-2 border-slate-300'
-            }">
-              ${isChecked ? '<i class="ph-bold ph-check text-xs"></i>' : ''}
-            </div>
+            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleCheckItem('${item.id}')" class="mt-1 w-4 h-4 rounded accent-teal-600 cursor-pointer shrink-0" />
             <div class="flex-1">
-              <div class="text-xs sm:text-sm font-semibold leading-snug ${
-                isChecked ? 'line-through text-slate-400' : 'text-slate-800'
-              }">${item.label}</div>
-              <div class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-relaxed">${item.sub}</div>
+              <p class="text-xs sm:text-sm font-semibold ${item.checked ? 'line-through text-slate-400' : 'text-slate-800'}">${item.title}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">${item.sub}</p>
             </div>
           `;
           card.appendChild(row);
         });
-
         container.appendChild(card);
       });
 
-      const pct = totalItems > 0 ? Math.round((completedItems / totalItems) * 100) : 0;
-      document.getElementById('checklist-percent').textContent = `${pct}%`;
-      document.getElementById('checklist-bar').style.width = `${pct}%`;
-      document.getElementById('checklist-count').textContent = `สำเร็จแล้ว ${completedItems} จาก ${totalItems} รายการ`;
+      const done = checklistState.filter(i => i.checked).length;
+      const total = checklistState.length;
+      document.getElementById('check-progress-text').textContent = `${done} / ${total}`;
+      document.getElementById('check-progress-bar').style.width = `${(done / total) * 100}%`;
     }
 
-    function exportChecklistJSON() {
-      const payload = {
-        app: 'พลังทบต้นทบดอก (Wealth & Compound Interest Planner)',
-        exportedAt: new Date().toISOString(),
-        progress: checkedState
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `wealth-checklist-backup-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('ดาวน์โหลดไฟล์สำรอง JSON สำเร็จ');
-    }
-
-    function copyChecklistJSON() {
-      const payload = JSON.stringify({ app: 'พลังทบต้นทบดอก', progress: checkedState }, null, 2);
-      const textarea = document.createElement('textarea');
-      textarea.value = payload;
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
-      showToast('คัดลอกข้อมูลเช็กลิสต์ลงคลิปบอร์ดแล้ว');
+    function toggleCheckItem(id) {
+      checklistState = checklistState.map(i => i.id === id ? { ...i, checked: !i.checked } : i);
+      localStorage.setItem('wealth_checklist_v1', JSON.stringify(checklistState));
+      renderChecklist();
     }
 
     function resetChecklist() {
-      checkedState = {};
-      saveChecklistState();
+      if (!confirm('ต้องการล้างเครื่องหมายติ๊กทั้งหมดใช่หรือไม่?')) return;
+      checklistState = defaultChecklist.map(i => ({ ...i, checked: false }));
+      localStorage.setItem('wealth_checklist_v1', JSON.stringify(checklistState));
       renderChecklist();
-      showToast('ล้างสถานะการติ๊กทั้งหมดแล้ว');
+      showToast('รีเซ็ตเช็กลิสต์เรียบร้อยแล้ว');
     }
 
-    // ---------------------------------------------------------
-    // 7. GITHUB BACKUP & DOWNLOAD SINGLE-FILE HTML
-    // ---------------------------------------------------------
-    function openGithubModal() {
-      document.getElementById('github-modal').classList.remove('hidden');
-    }
-    function closeGithubModal() {
-      document.getElementById('github-modal').classList.add('hidden');
+    function exportChecklistJSON() {
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(checklistState, null, 2));
+      const a = document.createElement('a');
+      a.href = dataStr;
+      a.download = 'wealth_checklist_backup.json';
+      a.click();
+      showToast('ดาวน์โหลดไฟล์ JSON สำรองเรียบร้อย');
     }
 
-    function downloadSelfHTML() {
-      try {
-        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'index.html';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('ดาวน์โหลดไฟล์ index.html พร้อมอัปโหลดขึ้น GitHub แล้ว');
-      } catch (err) {
-        showToast('เกิดข้อผิดพลาดในการดาวน์โหลดไฟล์');
+    // ==================== 5. REAL CASHFLOW TRACKER & LINK ====================
+    const incomeCategories = ['เงินเดือน / ค่าจ้าง', 'รายได้เสริม / ฟรีแลนซ์', 'โบนัส / ปันผล', 'รายรับอื่นๆ'];
+    const expenseCategories = ['ผ่อนชำระหนี้สิน', 'ค่ากินอยู่ / อาหาร', 'ค่าเดินทาง / น้ำมัน', 'ค่าที่พัก / น้ำไฟเน็ต', 'งบท่องเที่ยว / พักผ่อน', 'รายจ่ายอื่นๆ'];
+
+    let cashflowData = JSON.parse(localStorage.getItem('wealth_cashflow_v1')) || {};
+    let cashflowChartInstance = null;
+
+    function getCurrentMonthKey() {
+      const now = new Date();
+      return now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+    }
+
+    function initCashflow() {
+      const picker = document.getElementById('cf-month-picker');
+      const curKey = getCurrentMonthKey();
+      picker.value = curKey;
+
+      // หากยังไม่มีข้อมูลเดือนปัจจุบัน ให้สร้างข้อมูลตั้งต้นตามแผนให้ดูเป็นตัวอย่างทันที
+      if (!cashflowData[curKey]) {
+        cashflowData[curKey] = [
+          { id: 1, type: 'income', category: 'เงินเดือน / ค่าจ้าง', note: 'เงินเดือนประจำ', amount: 30000 },
+          { id: 2, type: 'expense', category: 'ผ่อนชำระหนี้สิน', note: 'ค่างวดสินเชื่อหลัก', amount: 17000 },
+          { id: 3, type: 'expense', category: 'ค่ากินอยู่ / อาหาร', note: 'งบค่ากินอยู่ประจำเดือน', amount: 8000 },
+          { id: 4, type: 'expense', category: 'งบท่องเที่ยว / พักผ่อน', note: 'กันงบท่องเที่ยว 10%', amount: 500 }
+        ];
+        saveCashflowStorage();
+      }
+      updateCategoryOptions();
+      renderCashflow();
+    }
+
+    function saveCashflowStorage() {
+      localStorage.setItem('wealth_cashflow_v1', JSON.stringify(cashflowData));
+    }
+
+    function updateCategoryOptions() {
+      const type = document.getElementById('cf-type').value;
+      const catSelect = document.getElementById('cf-category');
+      const list = type === 'income' ? incomeCategories : expenseCategories;
+      catSelect.innerHTML = list.map(c => `<option value="${c}">${c}</option>`).join('');
+    }
+
+    function changeCashflowMonth() {
+      const mKey = document.getElementById('cf-month-picker').value;
+      if (!cashflowData[mKey]) cashflowData[mKey] = [];
+      renderCashflow();
+    }
+
+    function loadSampleTemplateForMonth() {
+      const mKey = document.getElementById('cf-month-picker').value;
+      cashflowData[mKey] = [
+        { id: Date.now() + 1, type: 'income', category: 'เงินเดือน / ค่าจ้าง', note: 'เงินเดือนประจำ', amount: 30000 },
+        { id: Date.now() + 2, type: 'expense', category: 'ผ่อนชำระหนี้สิน', note: 'ค่างวดสินเชื่อหลัก', amount: 17000 },
+        { id: Date.now() + 3, type: 'expense', category: 'ค่ากินอยู่ / อาหาร', note: 'งบค่ากินอยู่ประจำเดือน', amount: 8000 },
+        { id: Date.now() + 4, type: 'expense', category: 'งบท่องเที่ยว / พักผ่อน', note: 'กันงบท่องเที่ยว 10%', amount: 500 }
+      ];
+      saveCashflowStorage();
+      renderCashflow();
+      showToast('โหลดรายการมาตรฐานตามแผนเรียบร้อย');
+    }
+
+    function addCashflowItem(e) {
+      e.preventDefault();
+      const mKey = document.getElementById('cf-month-picker').value;
+      const type = document.getElementById('cf-type').value;
+      const category = document.getElementById('cf-category').value;
+      const note = document.getElementById('cf-note').value.trim();
+      const amount = parseFloat(document.getElementById('cf-amount').value);
+
+      if (!note || isNaN(amount) || amount <= 0) return;
+
+      if (!cashflowData[mKey]) cashflowData[mKey] = [];
+      cashflowData[mKey].unshift({ id: Date.now(), type, category, note, amount });
+      saveCashflowStorage();
+
+      document.getElementById('cf-note').value = '';
+      document.getElementById('cf-amount').value = '';
+      renderCashflow();
+      showToast('บันทึกรายการเรียบร้อยแล้ว');
+    }
+
+    function deleteCashflowItem(id) {
+      const mKey = document.getElementById('cf-month-picker').value;
+      cashflowData[mKey] = (cashflowData[mKey] || []).filter(item => item.id !== id);
+      saveCashflowStorage();
+      renderCashflow();
+    }
+
+    function getNetSavingsCurrentMonth() {
+      const mKey = document.getElementById('cf-month-picker').value;
+      const items = cashflowData[mKey] || [];
+      const inc = items.filter(i => i.type === 'income').reduce((s, i) => s + i.amount, 0);
+      const exp = items.filter(i => i.type === 'expense').reduce((s, i) => s + i.amount, 0);
+      return { mKey, inc, exp, net: Math.max(0, inc - exp), rawNet: inc - exp };
+    }
+
+    function renderCashflow() {
+      const { mKey, inc, exp, rawNet } = getNetSavingsCurrentMonth();
+      const items = cashflowData[mKey] || [];
+
+      document.getElementById('cf-total-inc').textContent = fmtTHB(inc);
+      document.getElementById('cf-total-exp').textContent = fmtTHB(exp);
+      const netEl = document.getElementById('cf-net-save');
+      netEl.textContent = (rawNet < 0 ? '-' : '') + fmtTHB(Math.abs(rawNet));
+      netEl.className = 'text-sm sm:text-base font-heading font-bold mt-0.5 ' + (rawNet >= 0 ? 'text-amber-300' : 'text-rose-400');
+
+      const diffPlan = rawNet - 4500;
+      const cmpEl = document.getElementById('cf-plan-compare');
+      if (rawNet >= 4500) {
+        cmpEl.innerHTML = `สูงกว่าเป้าเฟสแรก (4,500 บ.) อยู่ <strong class="text-emerald-400">+${fmtTHB(diffPlan)}</strong>`;
+      } else {
+        cmpEl.innerHTML = `ต่ำกว่าเป้าเฟสแรก (4,500 บ.) อยู่ <strong class="text-rose-400">${fmtTHB(diffPlan)}</strong>`;
+      }
+
+      document.getElementById('cf-item-count').textContent = items.length + ' รายการ';
+      const listEl = document.getElementById('cf-list-container');
+      if (items.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">ยังไม่มีรายการบันทึกในเดือนนี้ กดเพิ่มรายการด้านบนได้เลย</p>`;
+      } else {
+        listEl.innerHTML = items.map(item => `
+          <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="min-w-0 pr-2">
+              <div class="flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full ${item.type === 'income' ? 'bg-emerald-500' : 'bg-rose-500'}"></span>
+                <p class="text-xs font-bold text-slate-800 truncate">${item.note}</p>
+              </div>
+              <p class="text-[11px] text-slate-500 pl-3.5">${item.category}</p>
+            </div>
+            <div class="flex items-center gap-2.5 shrink-0">
+              <span class="text-xs sm:text-sm font-heading font-bold ${item.type === 'income' ? 'text-emerald-600' : 'text-rose-600'}">
+                ${item.type === 'income' ? '+' : '-'}${fmtTHB(item.amount)}
+              </span>
+              <button onclick="deleteCashflowItem(${item.id})" class="text-slate-400 hover:text-rose-600 p-1 transition" title="ลบรายการ">
+                <i class="ph-bold ph-trash text-sm"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Render Expense Donut Chart
+      const expItems = items.filter(i => i.type === 'expense');
+      const catMap = {};
+      expItems.forEach(i => { catMap[i.category] = (catMap[i.category] || 0) + i.amount; });
+
+      const ctx = document.getElementById('cashflowChart').getContext('2d');
+      if (cashflowChartInstance) cashflowChartInstance.destroy();
+      cashflowChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: Object.keys(catMap).length ? Object.keys(catMap) : ['ยังไม่มีรายจ่าย'],
+          datasets: [{
+            data: Object.keys(catMap).length ? Object.values(catMap) : [1],
+            backgroundColor: Object.keys(catMap).length ? ['#f43f5e', '#f59e0b', '#0d9488', '#6366f1', '#ec4899', '#64748b'] : ['#e2e8f0'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '60%',
+          plugins: {
+            legend: { position: 'bottom', labels: { font: { size: 10 }, boxWidth: 10 } },
+            tooltip: { callbacks: { label: (c) => Object.keys(catMap).length ? c.label + ': ' + fmtTHB(c.raw) : 'ไม่มีข้อมูล' } }
+          }
+        }
+      });
+    }
+
+    // เชื่อมยอดเงินคงเหลือจริง -> หน้าจำลองคำนวณ (Simulator)
+    function syncToSimulatorAndOpen() {
+      const { mKey, net, rawNet } = getNetSavingsCurrentMonth();
+      if (rawNet <= 0) {
+        showToast('ยอดคงเหลือสุทธิติดลบหรือเป็น 0 กรุณาปรับรายรับ-รายจ่ายก่อน');
+        return;
+      }
+
+      // เช็กว่ามีรายการผ่อนหนี้ในเดือนนี้หรือไม่ เพื่อเลือกโหมดจำลองให้เหมาะสม
+      const items = cashflowData[mKey] || [];
+      const hasDebtPay = items.some(i => i.type === 'expense' && i.category === 'ผ่อนชำระหนี้สิน' && i.amount > 0);
+
+      // อัปเดตค่าในหน้า Simulator
+      const sliderMonthly = document.getElementById('inp-monthly');
+      if (net > parseFloat(sliderMonthly.max)) sliderMonthly.max = Math.ceil(net / 10000) * 10000;
+      sliderMonthly.value = net;
+
+      const sliderExtraDebt = document.getElementById('inp-d-extra');
+      if (net > parseFloat(sliderExtraDebt.max)) sliderExtraDebt.max = Math.ceil(net / 5000) * 5000;
+      sliderExtraDebt.value = net;
+
+      document.getElementById('sync-banner').classList.remove('hidden');
+      document.getElementById('sync-banner-amount').textContent = fmtNum(net);
+      document.getElementById('sync-banner-month').textContent = 'ข้อมูลเดือน ' + mKey;
+      document.getElementById('roadmap-sync-badge').textContent = 'ยอดออมจริงล่าสุด: ' + fmtNum(net) + ' บ./เดือน';
+
+      switchTab('simulator');
+      if (hasDebtPay) {
+        setSimMode('debt');
+        showToast('ซิงก์ยอดออมจริง ' + fmtTHB(net) + ' เข้าโหมดจำลองโปะหนี้แล้ว');
+      } else {
+        setSimMode('invest');
+        showToast('ซิงก์ยอดออมจริง ' + fmtTHB(net) + ' เข้าโหมดจำลองลงทุนทบต้นแล้ว');
       }
     }
 
-    // ---------------------------------------------------------
-    // 8. INITIALIZATION ON WINDOW LOAD
-    // ---------------------------------------------------------
-    window.onload = function () {
+    // เชื่อมยอดเงินคงเหลือจริง -> หน้าจัดพอร์ต 70/20/10
+    function syncCashflowToPortfolio(openTab = false) {
+      const { net, rawNet } = getNetSavingsCurrentMonth();
+      if (rawNet <= 0) {
+        showToast('ยอดคงเหลือสุทธิเป็น 0 ไม่สามารถส่งเข้าพอร์ตได้');
+        return;
+      }
+      document.getElementById('port-dca').value = Math.round(net);
+      updatePortfolioCalc();
+      if (openTab) switchTab('portfolio');
+      showToast('อัปเดตยอด DCA จริง ' + fmtTHB(net) + '/เดือน ในพอร์ต 70/20/10 แล้ว');
+    }
+
+    // ==================== DOWNLOAD HTML ====================
+    function downloadHTML() {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('ดาวน์โหลดไฟล์ index.html เรียบร้อยแล้ว');
+    }
+
+    // Init App
+    window.addEventListener('DOMContentLoaded', () => {
       initRoadmapChart();
-      updateSimA();
-      updateSimB();
-      updatePortfolio();
-      loadChecklistState();
+      updateInvestSim();
+      updateDebtSim();
+      updatePortfolioCalc();
       renderChecklist();
-      switchTab('roadmap');
-    };
+      initCashflow();
+    });
   </script>
 </body>
 </html>
